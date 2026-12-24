@@ -23,3 +23,25 @@ The theorems are correct, with one precision in Theorem 2: `M` must be connected
 13. **Page 3, the remark on elliptic operators.** The proof of Theorem 3 uses that the constants are eigenfunctions with eigenvalue `0`. For an operator without this property, as `-Δ + q`, the function `f` need not have mean zero, and then `W₁(f⁺, f⁻)` is not defined. So the remark is for selfadjoint operators that annihilate the constants. It is not formalized.
 14. **Misprints.** Page 2 and corrigendum page 1: `x ∈ Q` instead of `x ∈ Q₀`. Page 6: `2^{nd}`, "subdiving". Page 7: "Haussdorff". Page 11: `diam(M_l)`. Page 13: "the first eigenvector" (eigenvectors), "the equality (1)", `dμ(w)dV(w)` instead of `dμ(w)`. Corrigendum page 2: "Besicovich". Reference [1] is not cited.
 
+## 2. What is proved in another way, and why
+
+1. **Theorems 1 and 2 together** (`BoxAtlas.uncertainty`). The proof is written once, for a compact metric space with a measure that is covered by finitely many bi-Lipschitz images of the unit box (`BoxAtlas`). For the cube there is one box, and the argument is the one of the corrigendum with `f` not extended outside `Q₀`: the cubes are intersected with `Q₀`. The paper gives only a sketch for manifolds.
+2. **The isoperimetric inequality (10)** (`exists_isoperimetric_box`). The paper quotes it from three articles for cubes and general sets. We prove what is needed: the case `K = {f > 0}`, with the zero set of `f` instead of `∂K`, in boxes with sides between `l/2` and `l`. To go from a point where `f > 0` to a point where `f < 0`, changing one coordinate at a time, one crosses the zero set; this gives a weak form of the inequality,
+   and the grid-lines lemma of the proof of the Gagliardo–Nirenberg inequality, which is in Mathlib, gives the right exponent. The constant is `5d`.
+3. **The isoperimetric inequality on `M`** (`BoxAtlas.exists_isoperimetric`). It follows from the inequality in the boxes: if in every box one of the two signs takes nearly all the volume, then it is the same sign in boxes that intersect, and so in all of them, because `M` is connected.
+4. **The Monge–Kantorovich duality** (`vaserstein_eq_iSup`), quoted in the paper from Villani's book, is proved for compact metric spaces with the theorems of Hahn–Banach and Riesz–Markov. The equality with the infimum over signed plans (`vaserstein_eq_signedCost_one`) follows as on page 13.
+5. **Proposition 4** (`BoxAtlas.exists_mul_sq_le_lintegral_infEDist`). Instead of the formula with the distribution function we use Markov's inequality at half of the crossover point. One loses a factor `2`, and there is no special case when the cube is the whole space.
+6. **Proposition 1** (`proposition1`). The plans of the paper are averaged (item 1.8).
+7. **Theorem 3.** The proof is the one of the paper. For (21) we integrate in the variable `t`, before the substitution `t = (1+√L s)^{-N+1}`.
+
+## 3. What is not needed
+
+1. `V(M) = 1` in Theorem 3 (item 1.12). In Theorem 3 it is enough that `f ∈ L¹` is orthogonal to the eigenfunctions with eigenvalue smaller than `L` (`vaserstein_le_of_orthogonal`).
+2. The points that are not covered by the cubes `Q_x` are in `Z(f)`, where `|f| = 0`. So the hypothesis `H^{d-1}(Z(f)) < ∞` is not needed for the selection (`BoxAtlas.exists_selection`), only for Proposition 3.
+3. The assumption that `μ` and `ν` have the same mass in the duality (3): if the masses are different both sides are `∞`.
+
+## 4. What is assumed, and what is not formalized
+
+1. **Assumed**: the estimate (20) for `L ≥ λ₁` (`SoggeKernelEstimate`), that the paper quotes from Lemma 2.1 of Sogge's article. It is used only in Theorem 3 and in the bound for the nodal sets. The estimate says that a smooth function of `-Δ/L` has a kernel concentrated near the diagonal at the scale `1/√L`; the known proofs use the parametrix of the wave equation or Gaussian bounds of the heat kernel, and neither is available for
+   compact manifolds in Mathlib or in Tau Ceti. We compared the hypothesis with (20) in the paper, not with the text of Sogge's article.
+2. **Not formalized**: Proposition 2 and Remark 1 of the paper (item 1.1); the remarks on manifolds with boundary (page 3) and on elliptic operators (item 1.13); the results that the paper only mentions: (1) with its history, the Conjecture for `p > 1`, Yau's conjecture.
