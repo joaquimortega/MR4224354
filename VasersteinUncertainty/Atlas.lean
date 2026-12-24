@@ -14,13 +14,23 @@ public import VasersteinUncertainty.BoxIsoperimetric
 bi-Lipschitz images `ψ_k([0, 1]^d)` of the unit box, linked to each other. For `Q₀` there is only
 one box and `ψ` is the identity. The proof of Theorem 1 is done in such a space.
 
-## Implementation notes
+## Main results
 
-* `closedBall_inter_unitBox` and `side_bounds` describe `closedBall x (l / 2) ∩ unitBox d`;
-  `injOn_ψ`, `measure_image_le_of_subset` (no measurability needed) and
-  `hausdorffMeasure_le_image` are the facts on the maps that are used several times.
-* `exists_isoperimetric`: the constant is `C (D + 1)`, where `C` is the constant for the cubes and
-  `D = (V(M) / (η / 2))^p + (#κ)^p`, `p = n / (n + 1)`; it covers the two cases of the proof.
+* `BoxAtlas`: the notion of a space covered by boxes; `BoxAtlas.cube` is the set
+  `ψ_k(closedBall x (l / 2) ∩ [0, 1]^d)`.
+* `BoxAtlas.exists_isoperimetric_cube`: the isoperimetric inequality (10) in every cube, by
+  transport to the box, where it is `exists_isoperimetric_box`.
+* `BoxAtlas.exists_isoperimetric`: the same inequality in the whole space, which the sketch of the
+  proof of Theorem 2 needs (see item 1.7 of `NOTEBOOK.md`). If the two signs of `f` share one of
+  the boxes, apply (10) there; if not, all boxes have the same dominant sign, because they are
+  linked, and the other sign is spread over finitely many boxes.
+* `BoxAtlas.exists_measure_closedBall_le`: the volume of the balls.
+
+## References
+
+T. Carroll, X. Massaneda, J. Ortega-Cerdà, *An enhanced uncertainty principle for the Vaserstein
+distance*, Bull. Lond. Math. Soc. 52 (2020), 1158–1173; corrigendum, Bull. Lond. Math. Soc. 53
+(2021), 1520–1522.
 -/
 
 public noncomputable section
@@ -69,6 +79,20 @@ variable {M : Type*} [MetricSpace M] [MeasurableSpace M] [BorelSpace M] {V : Mea
 /-- The set `S = ψ_k(Q ∩ [0, 1]^d)`, where `Q` is the closed cube with centre `x` and side `l`. -/
 @[expose] def cube {d : ℕ} (A : BoxAtlas d M V κ) (k : κ) (x : Fin d → ℝ) (l : ℝ) : Set M :=
   A.ψ k '' (closedBall x (l / 2) ∩ unitBox d)
+
+/-- A disjoint family of closed balls with positive radii in a separable space is countable. -/
+theorem countable_of_pairwiseDisjoint_closedBall {α : Type*} [PseudoMetricSpace α]
+    [TopologicalSpace.SeparableSpace α] {s : Set α} {r : α → ℝ} (hr : ∀ x ∈ s, 0 < r x)
+    (h : s.PairwiseDisjoint fun x ↦ closedBall x (r x)) : s.Countable :=
+  h.countable_of_nonempty_interior fun x hx ↦
+    ⟨x, ball_subset_interior_closedBall (mem_ball_self (hr x hx))⟩
+
+/-- A closed ball of radius at least `1` with centre in the unit box contains the unit box. -/
+theorem unitBox_subset_closedBall {d : ℕ} {x : Fin d → ℝ} (hx : x ∈ unitBox d) {r : ℝ}
+    (hr : 1 ≤ r) : unitBox d ⊆ closedBall x r := by
+  intro u hu
+  refine mem_closedBall.2 ((dist_pi_le_iff (zero_le_one.trans hr)).2 fun i ↦ ?_)
+  exact (Real.dist_le_of_mem_Icc_01 ⟨hu.1 i, hu.2 i⟩ ⟨hx.1 i, hx.2 i⟩).trans hr
 
 /-- The part in the unit box of the cube with centre `x` and side `l` is the box with sides
 `[max (x i - l / 2) 0, min (x i + l / 2) 1]`. -/
@@ -133,14 +157,7 @@ omit [BorelSpace M] in
 /-- A cube of side at least `2` with centre in the box is the whole box. -/
 theorem cube_eq_image_unitBox {d : ℕ} (A : BoxAtlas d M V κ) (k : κ) {x : Fin d → ℝ}
     (hx : x ∈ unitBox d) {l : ℝ} (hl : 2 ≤ l) : A.cube k x l = A.ψ k '' unitBox d := by
-  have h : unitBox d ⊆ closedBall x (l / 2) := by
-    intro u hu
-    refine mem_closedBall.2 ((dist_pi_le_iff (by linarith)).2 fun i ↦ ?_)
-    have h1 : u i ∈ Icc (0 : ℝ) 1 := ⟨hu.1 i, hu.2 i⟩
-    have h2 : x i ∈ Icc (0 : ℝ) 1 := ⟨hx.1 i, hx.2 i⟩
-    have := Real.dist_le_of_mem_Icc_01 h1 h2
-    linarith
-  rw [cube, inter_eq_right.2 h]
+  rw [cube, inter_eq_right.2 (unitBox_subset_closedBall hx (by linarith))]
 
 omit [BorelSpace M] in
 /-- `V (S) ≤ Λ` for every cube `S`. -/
@@ -150,6 +167,21 @@ theorem measure_cube_le {d : ℕ} (A : BoxAtlas d M V κ) (k : κ) (x : Fin d �
   calc (A.Λ : ℝ≥0∞) * volume (closedBall x (l / 2) ∩ unitBox d)
       ≤ A.Λ * volume (unitBox d) := by gcongr; exact inter_subset_right
     _ = A.Λ := by rw [volume_unitBox, mul_one]
+
+omit [BorelSpace M] in
+/-- The volume of the part of a cube in any set is finite. -/
+theorem measure_cube_inter_ne_top {d : ℕ} (A : BoxAtlas d M V κ) (k : κ) (x : Fin d → ℝ) (l : ℝ)
+    (P : Set M) : V (A.cube k x l ∩ P) ≠ ∞ :=
+  ne_top_of_le_ne_top ENNReal.coe_ne_top
+    ((measure_mono inter_subset_left).trans (A.measure_cube_le k x l))
+
+omit [BorelSpace M] in
+/-- The cubes of one box with disjoint sets of parameters are disjoint. -/
+theorem pairwiseDisjoint_cube {d : ℕ} (A : BoxAtlas d M V κ) (k : κ) {s : Set (Fin d → ℝ)}
+    {l : (Fin d → ℝ) → ℝ} (h : s.PairwiseDisjoint fun x ↦ closedBall x (l x / 2)) :
+    s.PairwiseDisjoint fun x ↦ A.cube k x (l x) := fun _ hx _ hy hxy ↦
+  Disjoint.image ((h hx hy hxy).mono inter_subset_left inter_subset_left) (A.injOn_ψ k)
+    inter_subset_right inter_subset_right
 
 omit [BorelSpace M] in
 /-- The cubes are compact. -/
@@ -283,122 +315,63 @@ theorem exists_isoperimetric_cube {n : ℕ} (A : BoxAtlas (n + 1) M V κ) :
   rw [ENNReal.coe_mul, ENNReal.coe_mul, ENNReal.coe_rpow_of_nonneg _ hp0, ENNReal.coe_pow]
   ring
 
-/-- **The isoperimetric inequality in the whole space.** It replaces the assumption of the sketch of
-the proof of Theorem 2 that the first cells are balanced. -/
-theorem exists_isoperimetric {n : ℕ} [Finite κ] (A : BoxAtlas (n + 1) M V κ) :
-    ∃ C : ℝ≥0, 0 < C ∧ ∀ f : M → ℝ, Continuous f → 0 < V {y | 0 < f y} → 0 < V {y | f y < 0} →
-      min (V {y | 0 < f y}) (V {y | f y < 0}) ^ ((n : ℝ) / (n + 1)) ≤ C * μH[n] (zeroSet f) := by
-  classical
-  have := Fintype.ofFinite κ
-  have := A.isFiniteMeasure
-  obtain ⟨C, hC, H⟩ := A.exists_isoperimetric_cube
-  set p : ℝ := (n : ℝ) / (n + 1)
-  have hp0 : 0 ≤ p := by positivity
-  set S : κ → Set M := fun k ↦ A.ψ k '' unitBox (n + 1) with hS
-  have h0 : (0 : Fin (n + 1) → ℝ) ∈ unitBox (n + 1) := ⟨le_rfl, zero_le_one⟩
-  have hcube : ∀ k, A.cube k 0 2 = S k := fun k ↦ A.cube_eq_image_unitBox k h0 le_rfl
-  have hSpos : ∀ k, 0 < V (S k) := by
-    intro k
-    have h := (A.measure_cube_bounds k h0 two_pos le_rfl).1
-    rw [hcube, div_self two_ne_zero, one_pow, ENNReal.ofReal_one] at h
-    exact pos_iff_ne_zero.2 (right_ne_zero_of_mul (zero_lt_one.trans_le h).ne')
-  -- `η` is the smallest positive volume of an intersection of two boxes
-  set E : Finset (κ × κ) := Finset.univ.filter fun q ↦ 0 < V (S q.1 ∩ S q.2) with hE
-  have hmemE : ∀ j k, 0 < V (S j ∩ S k) → (j, k) ∈ E := fun j k h ↦ by simp [hE, h]
-  set η : ℝ≥0∞ := E.inf (fun q ↦ V (S q.1 ∩ S q.2)) ⊓ V univ
-  have hη0 : η ≠ 0 → η / 2 ≠ 0 := fun h ↦ (ENNReal.div_pos h ENNReal.ofNat_ne_top).ne'
-  have hηle : ∀ j k, 0 < V (S j ∩ S k) → η ≤ V (S j ∩ S k) := fun j k h ↦
-    inf_le_left.trans (Finset.inf_le (f := fun q ↦ V (S q.1 ∩ S q.2)) (hmemE j k h))
-  set D : ℝ≥0∞ := (V univ / (η / 2)) ^ p + (Fintype.card κ : ℝ≥0∞) ^ p
-  by_cases hV : V univ = 0
-  · refine ⟨1, one_pos, fun f _ hpos _ ↦ ?_⟩
-    exact absurd (measure_mono_null (subset_univ _) hV) hpos.ne'
-  have hηpos : η ≠ 0 := by
-    refine (lt_min ?_ (pos_iff_ne_zero.2 hV)).ne'
-    exact (Finset.lt_inf_iff ENNReal.zero_lt_top).2 fun q hq ↦ (Finset.mem_filter.1 hq).2
-  have hDtop : D ≠ ∞ := by
-    refine ENNReal.add_ne_top.2 ⟨ENNReal.rpow_ne_top_of_nonneg hp0 ?_,
-      ENNReal.rpow_ne_top_of_nonneg hp0 (ENNReal.natCast_ne_top _)⟩
-    exact ENNReal.div_ne_top (measure_ne_top _ _) (hη0 hηpos)
-  refine ⟨C * (D.toNNReal + 1), by positivity, fun f hf hpos hneg ↦ ?_⟩
+omit [MetricSpace M] [BorelSpace M] in
+/-- If the sets `S k` cover the space, `V T ≤ ∑_k V (S k ∩ T)`. -/
+private lemma measure_le_sum_inter [Fintype κ] {S : κ → Set M} (hS : ⋃ k, S k = univ)
+    (T : Set M) : V T ≤ ∑ k, V (S k ∩ T) := by
+  refine (measure_mono ?_).trans (measure_iUnion_fintype_le V _)
+  rw [← iUnion_inter, hS, univ_inter]
+
+omit [MetricSpace M] [BorelSpace M] in
+/-- If all the boxes meet `T` in the smaller of their two parts `μ k` and `T` has volume at least
+`a > 0`, then one of the `μ k` is at least `a / #κ`. -/
+private lemma exists_le_card_mul [Fintype κ] {S : κ → Set M} (hS : ⋃ k, S k = univ) {T : Set M}
+    {a : ℝ≥0∞} {μ : κ → ℝ≥0∞} (haT : a ≤ V T) (ha0 : 0 < a) (hμ : ∀ k, μ k = V (S k ∩ T)) :
+    ∃ k, 0 < μ k ∧ a ≤ Fintype.card κ * μ k := by
+  have hsum := haT.trans (measure_le_sum_inter hS T)
+  simp only [← hμ] at hsum
+  have : Nonempty κ := by
+    by_contra h
+    rw [not_nonempty_iff] at h
+    exact ha0.ne' (nonpos_iff_eq_zero.1 (by simpa using hsum))
+  obtain ⟨k, -, hk⟩ := Finset.exists_max_image Finset.univ μ Finset.univ_nonempty
+  have hb : a ≤ Fintype.card κ * μ k :=
+    hsum.trans ((Finset.sum_le_card_nsmul _ _ _ hk).trans_eq (by simp))
+  exact ⟨k, pos_iff_ne_zero.2 (right_ne_zero_of_mul (ha0.trans_le hb).ne'), hb⟩
+
+omit [BorelSpace M] in
+/-- Suppose that the nodal set is null, that every box has less than `η / 2` of one of the two
+signs, and that `η` bounds from below the positive volumes of the intersections of two boxes.
+Then, as the boxes are linked, the same sign is the small one in all of them. -/
+private lemma forall_min_eq_of_lt {d : ℕ} (A : BoxAtlas d M V κ) {f : M → ℝ}
+    (hZ : V (zeroSet f) = 0) (hS : ∀ k, 0 < V (A.ψ k '' unitBox d)) {η : ℝ≥0∞}
+    (hη : ∀ j k, 0 < V (A.ψ j '' unitBox d ∩ A.ψ k '' unitBox d) →
+      η ≤ V (A.ψ j '' unitBox d ∩ A.ψ k '' unitBox d))
+    (h : ∀ k, min (V (A.ψ k '' unitBox d ∩ {y | 0 < f y}))
+      (V (A.ψ k '' unitBox d ∩ {y | f y < 0})) < η / 2) :
+    (∀ k, min (V (A.ψ k '' unitBox d ∩ {y | 0 < f y}))
+        (V (A.ψ k '' unitBox d ∩ {y | f y < 0})) = V (A.ψ k '' unitBox d ∩ {y | f y < 0})) ∨
+      ∀ k, min (V (A.ψ k '' unitBox d ∩ {y | 0 < f y}))
+        (V (A.ψ k '' unitBox d ∩ {y | f y < 0})) = V (A.ψ k '' unitBox d ∩ {y | 0 < f y}) := by
+  set S : κ → Set M := fun k ↦ A.ψ k '' unitBox d
   set P : Set M := {y | 0 < f y}
   set N : Set M := {y | f y < 0}
-  set Z : Set M := zeroSet f
-  have hC' : ((C * (D.toNNReal + 1) : ℝ≥0) : ℝ≥0∞) = C * (D + 1) := by
-    rw [ENNReal.coe_mul, ENNReal.coe_add, ENNReal.coe_toNNReal hDtop, ENNReal.coe_one]
-  rw [hC']
-  by_cases hZ : μH[n] Z = ∞
-  · rw [hZ, ENNReal.mul_top]
-    · exact le_top
-    · exact mul_ne_zero (ENNReal.coe_ne_zero.2 hC.ne') (by simp)
-  have hVZ : V Z = 0 := A.measure_eq_zero_of_hausdorffMeasure_ne_top hZ
-  set a : ℝ≥0∞ := min (V P) (V N)
-  set μ : κ → ℝ≥0∞ := fun k ↦ min (V (S k ∩ P)) (V (S k ∩ N))
-  -- it is enough to compare `a ^ p` with the `μ k ^ p` of one of the boxes
-  suffices h : ∃ k, 0 < μ k ∧ a ^ p ≤ D * μ k ^ p by
-    obtain ⟨k, hk, h⟩ := h
-    have hk' := H k 0 h0 2 two_pos le_rfl f hf (by rw [hcube]; exact (lt_min_iff.1 hk).1)
-      (by rw [hcube]; exact (lt_min_iff.1 hk).2)
-    rw [hcube] at hk'
-    calc a ^ p ≤ D * μ k ^ p := h
-      _ ≤ (D + 1) * (C * μH[n] Z) := by
-          gcongr
-          · exact le_self_add
-          · exact hk'.trans (by gcongr; exact inter_subset_right)
-      _ = C * (D + 1) * μH[n] Z := by ring
-  by_cases h1 : ∃ k, η / 2 ≤ μ k
-  · obtain ⟨k, hk⟩ := h1
-    refine ⟨k, (pos_iff_ne_zero.2 (hη0 hηpos)).trans_le hk, ?_⟩
-    have hb : a ≤ V univ / (η / 2) * μ k := by
-      have hηtop : η / 2 ≠ ∞ :=
-        ENNReal.div_ne_top (ne_top_of_le_ne_top (measure_ne_top V _) inf_le_right) two_ne_zero
-      calc a ≤ V univ := (min_le_left _ _).trans (measure_mono (subset_univ _))
-        _ = V univ / (η / 2) * (η / 2) := (ENNReal.div_mul_cancel (hη0 hηpos) hηtop).symm
-        _ ≤ V univ / (η / 2) * μ k := by gcongr
-    refine (ENNReal.rpow_le_rpow hb hp0).trans ?_
-    rw [ENNReal.mul_rpow_of_nonneg _ _ hp0]
-    gcongr
-    exact le_self_add
-  push Not at h1
-  have hsum : ∀ T : Set M, V T ≤ ∑ k, V (S k ∩ T) := by
-    intro T
-    refine (measure_mono ?_).trans (measure_iUnion_fintype_le V _)
-    rw [← iUnion_inter, hS, A.iUnion_eq, univ_inter]
-  -- if all boxes have the same sign
-  have concl : ∀ T : Set M, a ≤ V T → 0 < a → (∀ k, μ k = V (S k ∩ T)) →
-      ∃ k, 0 < μ k ∧ a ^ p ≤ D * μ k ^ p := by
-    intro T haT ha0 hμT
-    have hκ : Nonempty κ := by
-      by_contra h
-      rw [not_nonempty_iff] at h
-      exact ha0.ne' (nonpos_iff_eq_zero.1 (haT.trans (by simpa using hsum T)))
-    obtain ⟨k, -, hk⟩ := Finset.exists_max_image Finset.univ μ Finset.univ_nonempty
-    have hb : a ≤ Fintype.card κ * μ k := by
-      refine haT.trans ((hsum T).trans ?_)
-      simp only [← hμT]
-      exact (Finset.sum_le_card_nsmul _ _ _ hk).trans_eq (by simp)
-    refine ⟨k, pos_iff_ne_zero.2 (right_ne_zero_of_mul (ha0.trans_le hb).ne'), ?_⟩
-    refine (ENNReal.rpow_le_rpow hb hp0).trans ?_
-    rw [ENNReal.mul_rpow_of_nonneg _ _ hp0]
-    gcongr
-    exact le_add_self
-  have ha0 : 0 < a := lt_min hpos hneg
-  have one : ∀ k, V (S k ∩ N) < η / 2 ∨ V (S k ∩ P) < η / 2 := fun k ↦ (min_lt_iff.1 (h1 k)).symm
+  have one : ∀ k, V (S k ∩ N) < η / 2 ∨ V (S k ∩ P) < η / 2 := fun k ↦ (min_lt_iff.1 (h k)).symm
   have excl : ∀ j k, 0 < V (S j ∩ S k) → V (S j ∩ N) < η / 2 → V (S k ∩ P) < η / 2 → False := by
     intro j k hjk hj hk
-    have sub : S j ∩ S k ⊆ (S j ∩ N ∪ S k ∩ P) ∪ Z := by
+    have sub : S j ∩ S k ⊆ (S j ∩ N ∪ S k ∩ P) ∪ zeroSet f := by
       rintro y ⟨hyj, hyk⟩
       rcases lt_trichotomy (f y) 0 with h | h | h
       · exact Or.inl (Or.inl ⟨hyj, h⟩)
       · exact Or.inr h
       · exact Or.inl (Or.inr ⟨hyk, h⟩)
     have : V (S j ∩ S k) < η := by
-      calc V (S j ∩ S k) ≤ V (S j ∩ N) + V (S k ∩ P) + V Z :=
+      calc V (S j ∩ S k) ≤ V (S j ∩ N) + V (S k ∩ P) + V (zeroSet f) :=
             (measure_mono sub).trans ((measure_union_le _ _).trans
               (add_le_add_left (measure_union_le _ _) _))
-        _ < η / 2 + η / 2 := by rw [hVZ, add_zero]; exact ENNReal.add_lt_add hj hk
+        _ < η / 2 + η / 2 := by rw [hZ, add_zero]; exact ENNReal.add_lt_add hj hk
         _ = η := ENNReal.add_halves η
-    exact this.not_ge (hηle j k hjk)
+    exact this.not_ge (hη j k hjk)
   by_cases h2 : ∃ j, V (S j ∩ N) < η / 2
   · obtain ⟨j, hj⟩ := h2
     have all : ∀ k, V (S k ∩ N) < η / 2 := by
@@ -406,11 +379,108 @@ theorem exists_isoperimetric {n : ℕ} [Finite κ] (A : BoxAtlas (n + 1) M V κ)
       induction A.chain j k with
       | refl => exact hj
       | tail _ h ih => exact (one _).resolve_right fun h' ↦ excl _ _ h ih h'
-    refine concl N (min_le_right _ _) ha0 fun k ↦ min_eq_right ?_
-    exact (all k).le.trans (not_lt.1 fun h ↦ excl k k (by rw [inter_self]; exact hSpos k) (all k) h)
+    refine Or.inl fun k ↦ min_eq_right ?_
+    exact (all k).le.trans (not_lt.1 fun h ↦ excl k k (by rw [inter_self]; exact hS k) (all k) h)
   · push Not at h2
-    refine concl P (min_le_left _ _) ha0 fun k ↦ min_eq_left ?_
+    refine Or.inr fun k ↦ min_eq_left ?_
     exact ((one k).resolve_left (h2 k).not_gt).le.trans (h2 k)
+
+omit [BorelSpace M] in
+/-- One of the boxes carries a fixed part of the smaller of the two volumes `V {f > 0}` and
+`V {f < 0}`, in both signs, if the nodal set of `f` is null. -/
+private lemma exists_box_rpow_le {d : ℕ} [Finite κ] (A : BoxAtlas d M V κ) {p : ℝ}
+    (hp : 0 ≤ p) :
+    ∃ D : ℝ≥0∞, D ≠ ∞ ∧ ∀ f : M → ℝ, V (zeroSet f) = 0 → 0 < V {y | 0 < f y} →
+      0 < V {y | f y < 0} → ∃ k, 0 < V (A.ψ k '' unitBox d ∩ {y | 0 < f y}) ∧
+        0 < V (A.ψ k '' unitBox d ∩ {y | f y < 0}) ∧
+        min (V {y | 0 < f y}) (V {y | f y < 0}) ^ p ≤
+          D * min (V (A.ψ k '' unitBox d ∩ {y | 0 < f y}))
+            (V (A.ψ k '' unitBox d ∩ {y | f y < 0})) ^ p := by
+  have := Fintype.ofFinite κ
+  have := A.isFiniteMeasure
+  set S : κ → Set M := fun k ↦ A.ψ k '' unitBox d
+  have h0 : (0 : Fin d → ℝ) ∈ unitBox d := ⟨le_rfl, zero_le_one⟩
+  have hSpos : ∀ k, 0 < V (S k) := by
+    intro k
+    have h := (A.measure_cube_bounds k h0 two_pos le_rfl).1
+    rw [A.cube_eq_image_unitBox k h0 le_rfl, div_self two_ne_zero, one_pow,
+      ENNReal.ofReal_one] at h
+    exact pos_iff_ne_zero.2 (right_ne_zero_of_mul (zero_lt_one.trans_le h).ne')
+  -- `η` is the smallest positive volume of an intersection of two boxes
+  set E : Finset (κ × κ) := Finset.univ.filter fun q ↦ 0 < V (S q.1 ∩ S q.2) with hE
+  set η : ℝ≥0∞ := E.inf fun q ↦ V (S q.1 ∩ S q.2)
+  have hηle : ∀ j k, 0 < V (S j ∩ S k) → η ≤ V (S j ∩ S k) := fun j k h ↦
+    Finset.inf_le (f := fun q ↦ V (S q.1 ∩ S q.2)) (by simp [hE, h] : (j, k) ∈ E)
+  have hηpos : 0 < η :=
+    (Finset.lt_inf_iff ENNReal.zero_lt_top).2 fun q hq ↦ (Finset.mem_filter.1 hq).2
+  have hη2 : η / 2 ≠ 0 := (ENNReal.div_pos hηpos.ne' ENNReal.ofNat_ne_top).ne'
+  refine ⟨(V univ / (η / 2)) ^ p + (Fintype.card κ : ℝ≥0∞) ^ p, ENNReal.add_ne_top.2
+    ⟨ENNReal.rpow_ne_top_of_nonneg hp (ENNReal.div_ne_top (measure_ne_top _ _) hη2),
+      ENNReal.rpow_ne_top_of_nonneg hp (ENNReal.natCast_ne_top _)⟩, fun f hZ hpos hneg ↦ ?_⟩
+  set P : Set M := {y | 0 < f y}
+  set N : Set M := {y | f y < 0}
+  set a : ℝ≥0∞ := min (V P) (V N)
+  set μ : κ → ℝ≥0∞ := fun k ↦ min (V (S k ∩ P)) (V (S k ∩ N))
+  suffices h : ∃ k, 0 < μ k ∧ a ^ p ≤
+      ((V univ / (η / 2)) ^ p + (Fintype.card κ : ℝ≥0∞) ^ p) * μ k ^ p by
+    obtain ⟨k, hk, h⟩ := h
+    exact ⟨k, (lt_min_iff.1 hk).1, (lt_min_iff.1 hk).2, h⟩
+  by_cases h1 : ∃ k, η / 2 ≤ μ k
+  · -- one box has a fixed volume of both signs
+    obtain ⟨k, hk⟩ := h1
+    refine ⟨k, (pos_iff_ne_zero.2 hη2).trans_le hk, ?_⟩
+    have hb : a ≤ V univ / (η / 2) * μ k := by
+      have hηtop : η / 2 ≠ ∞ := ne_top_of_le_ne_top (measure_ne_top V _)
+        (hk.trans ((min_le_left _ _).trans le_rfl))
+      calc a ≤ V univ := (min_le_left _ _).trans (measure_mono (subset_univ _))
+        _ = V univ / (η / 2) * (η / 2) := (ENNReal.div_mul_cancel hη2 hηtop).symm
+        _ ≤ V univ / (η / 2) * μ k := by gcongr
+    refine (ENNReal.rpow_le_rpow hb hp).trans ?_
+    rw [ENNReal.mul_rpow_of_nonneg _ _ hp]
+    gcongr
+    exact le_self_add
+  · -- all boxes have the same sign
+    push Not at h1
+    have hcover : ⋃ k, S k = univ := A.iUnion_eq
+    have ha0 : 0 < a := lt_min hpos hneg
+    obtain ⟨k, hk, hb⟩ : ∃ k, 0 < μ k ∧ a ≤ Fintype.card κ * μ k := by
+      rcases A.forall_min_eq_of_lt hZ hSpos hηle h1 with h | h
+      · exact exists_le_card_mul hcover (min_le_right _ _) ha0 h
+      · exact exists_le_card_mul hcover (min_le_left _ _) ha0 h
+    refine ⟨k, hk, (ENNReal.rpow_le_rpow hb hp).trans ?_⟩
+    rw [ENNReal.mul_rpow_of_nonneg _ _ hp]
+    gcongr
+    exact le_add_self
+
+/-- **The isoperimetric inequality in the whole space.** It replaces the assumption of the sketch of
+the proof of Theorem 2 that the first cells are balanced. -/
+theorem exists_isoperimetric {n : ℕ} [Finite κ] (A : BoxAtlas (n + 1) M V κ) :
+    ∃ C : ℝ≥0, 0 < C ∧ ∀ f : M → ℝ, Continuous f → 0 < V {y | 0 < f y} → 0 < V {y | f y < 0} →
+      min (V {y | 0 < f y}) (V {y | f y < 0}) ^ ((n : ℝ) / (n + 1)) ≤ C * μH[n] (zeroSet f) := by
+  obtain ⟨C, hC, H⟩ := A.exists_isoperimetric_cube
+  set p : ℝ := (n : ℝ) / (n + 1)
+  have hp0 : 0 ≤ p := by positivity
+  obtain ⟨D, hD, hbox⟩ := A.exists_box_rpow_le hp0
+  refine ⟨C * (D.toNNReal + 1), by positivity, fun f hf hpos hneg ↦ ?_⟩
+  have hC' : ((C * (D.toNNReal + 1) : ℝ≥0) : ℝ≥0∞) = C * (D + 1) := by
+    rw [ENNReal.coe_mul, ENNReal.coe_add, ENNReal.coe_toNNReal hD, ENNReal.coe_one]
+  rw [hC']
+  by_cases hZ : μH[n] (zeroSet f) = ∞
+  · rw [hZ, ENNReal.mul_top]
+    · exact le_top
+    · exact mul_ne_zero (ENNReal.coe_ne_zero.2 hC.ne') (by simp)
+  obtain ⟨k, hkP, hkN, h⟩ :=
+    hbox f (A.measure_eq_zero_of_hausdorffMeasure_ne_top hZ) hpos hneg
+  have h0 : (0 : Fin (n + 1) → ℝ) ∈ unitBox (n + 1) := ⟨le_rfl, zero_le_one⟩
+  have hcube := A.cube_eq_image_unitBox k h0 le_rfl
+  have hk := H k 0 h0 2 two_pos le_rfl f hf (hcube ▸ hkP) (hcube ▸ hkN)
+  rw [hcube] at hk
+  refine h.trans ?_
+  calc _ ≤ (D + 1) * (C * μH[n] (zeroSet f)) := by
+        gcongr
+        · exact le_self_add
+        · exact hk.trans (by gcongr; exact inter_subset_right)
+    _ = C * (D + 1) * μH[n] (zeroSet f) := by ring
 
 omit [BorelSpace M] in
 /-- The volume of the balls: `V(B(x, s)) ≤ C s^d`. -/

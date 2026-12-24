@@ -13,3 +13,10 @@
   *Case 2: all `μ_k < η/2`.* Call `k` positive if `V(S_k∩{f<0}) < η/2`, negative if `V(S_k∩{f>0}) < η/2`. Each `k` is positive or negative. If `V(S_j∩S_k) > 0`, one cannot have `j` positive and `k` negative: `η ≤ V(S_j∩S_k) ≤ V(S_j∩{f<0})+V(S_k∩{f>0}) < η`. In particular (`j = k`) no `k` is both.
   By `chain` (induction on `ReflTransGen`) all the `k` are of the same sign, say positive. Then `μ_k = V(S_k∩{f<0})` (otherwise `V(S_k∩{f>0}) < η/2` too), so `a ≤ V{f<0} ≤ ∑μ_k`, and some `μ_k ≥ a/N > 0`: `CμH[n](Z) ≥ (a/N)^{n/(n+1)}`.
 * `exists_measure_closedBall_le`: `V(B(x,s)) ≤ ∑_kV(ψ_k({u ∈ B : ψ_k(u) ∈ B(x,s)}))`. Two points `u,v` of the `k`-th set have `|u-v| ≤ Λ·2s`, so it is empty or inside `closedBall u₀ (2Λs)`, of volume `(4Λs)^d`. `C = #κ·Λ(4Λ)^d`.
+
+## Implementation notes
+* `exists_isoperimetric` is split: `exists_box_rpow_le` (one box carries a fixed part of `min(V{f>0}, V{f<0})^p`), with
+  `forall_min_eq_of_lt` (Case 2: all boxes have the same small sign) and `exists_le_card_mul` (pigeonhole). `V(M)` does not enter the
+  definition of `η` (the minimum over an empty family would be `∞`), so the case `V = 0` needs no separate treatment.
+* New public lemmas, used also by `Selection` and `LowerBounds`: `countable_of_pairwiseDisjoint_closedBall`, `unitBox_subset_closedBall`,
+  `BoxAtlas.pairwiseDisjoint_cube`, `BoxAtlas.measure_cube_inter_ne_top`. The injectivity of the maps is `BoxAtlas.injOn_ψ`.

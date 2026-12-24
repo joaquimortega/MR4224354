@@ -21,3 +21,13 @@ Together `∑_{x∈s} ≤ 2∬d dρ`. (`[P]` adds the sets `Q_i×Q₀` for all `
 **`uncertainty`.** If `m = 0` the left side is `0`. Else `exists_selection`, `K₀`: with `a_x = ∫_{S_x}|f|`, Cauchy-Schwarz: `((9/10)m/K₀)² ≤ (∑a_x)² ≤ (∑a_x²/l_x^n)(∑l_x^n) ≤ (F W₁/c₄)·(μH[n](Z)/(c₃(m/F)^{n/(n+1)}))`.
 In `[0,∞]` use `ENNReal.inner_le_Lp_mul_Lq` on finite sets (`p = q = 2`) and `tsum_eq_iSup_sum`, or `ENNReal.lintegral_mul_le_Lp_mul_Lq` for `Measure.count`; `ENNReal.ofReal_tsum_of_nonneg` with the `Summable` of `exists_selection`. So `W₁μH[n](Z) ≥ c m²F^{-1}(m/F)^{n/(n+1)} = c m(m/F)^{1+n/(n+1)}`, and `1+n/(n+1) = 2-1/d`. If one factor is `∞`: `W₁ > 0` and `μH[n](Z) > 0` by the two propositions, so the product is `∞` and nothing is left to prove.
 Finally `μHE[n] = c_nμH[n]`.
+
+## Implementation notes
+* `proposition3` is split: `mul_le_min_of_isThreshold` and `ofReal_le_hausdorffMeasure_of_isThreshold` (limit case), `ofReal_le_measure_pos` and
+  `ofReal_le_hausdorffMeasure_of_integral_eq_zero` (whole box), `eq_singleton_of_side_eq_two`. The constant `E` is the private `limitConst`.
+* `proposition4`: `tsum_le_lintegral_of_coupling` uses `ofReal_le_setLIntegral_edist` (one cube), `ofReal_le_coupling_compl` (inequality (16)),
+  `map_fst_restrict_le` and `posMeasure_apply_eq_ofReal`. The layer estimate of one cube is `measure_infEDist_lt_le`.
+* The product estimate of the layer is `TauCeti.norm_prod_sub_prod_le_pow_mul_sum_norm_sub` (no Bernoulli), and Cauchy-Schwarz is
+  `TauCeti.sq_tsum_le_tsum_inv_mul_tsum_mul_sq`, in `ofReal_sq_le_tsum_mul_tsum`.
+* The private copies `injOn_psi`, `pairwiseDisjoint_cube`, `countable_of_pairwiseDisjoint_cubes` are gone: `BoxAtlas.injOn_ψ`,
+  `BoxAtlas.pairwiseDisjoint_cube`, `countable_of_pairwiseDisjoint_closedBall` of `Atlas`.

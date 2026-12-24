@@ -25,3 +25,9 @@ theorem f2 {d : ℕ} (A : BoxAtlas d M V κ) (k : κ) (x : Fin d → ℝ) (P : S
   `m = ∫|f| ≤ ∑_{k}∑_{i<N}∑_{x∈s_{k,i}}∫_{S_x}|f|`, because `{f ≠ 0} ⊆ ⋃_kψ_k(β_k)`. So one of the `#κ·N ≤ K₀` families has `∑_x∫_{S_x}|f| ≥ m/K₀`. (Work with `∫⁻` or with `integral_iUnion`; the sums are summable by `hasSum_integral_iUnion`.)
   Remove the cubes that are not full: their sum is `≤ (m/(10K₀V₀))∑V(S_x) ≤ m/(10K₀)`. The rest have sum `≥ (9/10)m/K₀`. `l` on `Fin d → ℝ` is the extension of `l_k` by any value.
 * `lemma1` (proved in the review rv2): `m > 0` gives `F > 0`, `V₀ > 0`, `κ ≠ ∅`, `K > 0`. `f⁻ ≤ F1_{f<0}`, so `∫_Sf⁻ ≤ FV⁻(S) ≤ FV⁺(S)/K ≤ FV(S)/K = mV(S)/(100K₀V₀) ≤ (1/10)∫_S|f|` by `IsFull`. As `|f| = f⁺+f⁻`: `∫_Sf⁺ ≥ (9/10)∫_S|f|` and `∫_Sf⁻ ≤ (1/10)(∫f⁺+∫f⁻)`, i.e. `∫_Sf⁻ ≤ (1/9)∫_Sf⁺`.
+
+## Implementation notes
+* `exists_selection` is split in four private lemmas: `exists_disjoint_families` (Besicovitch in one box), `integral_abs_le_sum_tsum`
+  (the cubes cover `{f ≠ 0}`), `exists_family_le` (pigeonhole) and `le_tsum_full` (removal of the cubes that are not full).
+* New public lemmas: `posVol_neg`, `negVol_neg`, `familyCount_nonneg`, `familyCount_pos`, `one_le_familyCount`, `norm_pos_of_integral_abs_pos`.
+  The difference of volumes `f2` of this document is `BoxAtlas.measure_cube_inter_le_add`.

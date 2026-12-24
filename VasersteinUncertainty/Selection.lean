@@ -14,15 +14,22 @@ The stopping time argument of the corrigendum: around almost every point there i
 just between balanced and unbalanced, and the covering theorem of Besicovitch gives a disjoint
 family of full cubes with a fixed part of the mass of `|f|`.
 
-## Implementation notes
+## Main results
 
-* `exists_side`: it is enough to distinguish the sign of `V_f^+(S_2) - K V_f^-(S_2)`; if it is
-  negative the intermediate value theorem gives a cube in the limit case (SIMPLIFICATION). The
-  corrigendum says that the cube of side `2` is balanced. No mean-zero hypothesis is assumed here
-  and there may be several boxes, so the cube of side `2` is allowed to be unbalanced.
-* Continuity of the volumes is proved with the bound `Λ |l'^d - l^d|`.
-* `exists_selection` is split in two private lemmas: the covering theorem of Besicovitch in one box,
-  and the removal of the cubes that are not full.
+* `BoxAtlas.exists_side`: the stopping time (see item 1.1 of `NOTEBOOK.md`). If
+  `V_f^+(S_2) - K V_f^-(S_2)` is negative for the whole box `S_2`, the intermediate value theorem
+  gives a cube in the limit case; the continuity of the volumes follows from the bound
+  `Λ |l'^d - l^d|`. No mean-zero hypothesis is assumed and there may be several boxes, so the whole
+  box is allowed to be unbalanced.
+* `BoxAtlas.exists_selection`: the covering theorem of Besicovitch in each box, then the choice of
+  one of the `#κ · 5^d` families and the removal of the cubes that are not full.
+* `BoxAtlas.lemma1`: in a full and unbalanced cube one sign of `f` carries most of the mass.
+
+## References
+
+T. Carroll, X. Massaneda, J. Ortega-Cerdà, *An enhanced uncertainty principle for the Vaserstein
+distance*, Bull. Lond. Math. Soc. 52 (2020), 1158–1173; corrigendum, Bull. Lond. Math. Soc. 53
+(2021), 1520–1522.
 -/
 
 public noncomputable section
@@ -54,6 +61,18 @@ corrigendum is an identity, and both volumes are positive. -/
   0 < posVol V f S ∧ 0 < negVol V f S ∧
     (posVol V f S = K * negVol V f S ∨ negVol V f S = K * posVol V f S)
 
+omit [MetricSpace M] [BorelSpace M] in
+/-- Changing the sign of `f` exchanges the two volumes. -/
+theorem posVol_neg (V : Measure M) (f : M → ℝ) (S : Set M) :
+    posVol V (fun y ↦ -f y) S = negVol V f S := by
+  simp [posVol, negVol]
+
+omit [MetricSpace M] [BorelSpace M] in
+/-- Changing the sign of `f` exchanges the two volumes. -/
+theorem negVol_neg (V : Measure M) (f : M → ℝ) (S : Set M) :
+    negVol V (fun y ↦ -f y) S = posVol V f S := by
+  simp [posVol, negVol]
+
 omit [BorelSpace M] in
 /-- Enlarging the side from `l` to `l'` adds to `V (S ∩ P)` at most `Λ` times the Lebesgue measure
 of the difference of the two cubes. -/
@@ -78,9 +97,7 @@ the side. With `P = {f > 0}` and `P = {f < 0}` this gives the volumes `V_f^±`. 
 theorem continuousOn_measureReal_cube_inter (A : BoxAtlas d M V κ) (k : κ) (x : Fin d → ℝ)
     (P : Set M) : ContinuousOn (fun l ↦ V.real (A.cube k x l ∩ P)) (Ioc 0 2) := by
   set F : ℝ → ℝ := fun l ↦ V.real (A.cube k x l ∩ P)
-  have fin : ∀ l, V (A.cube k x l ∩ P) ≠ ∞ := fun l ↦
-    ne_top_of_le_ne_top ENNReal.coe_ne_top
-      ((measure_mono inter_subset_left).trans (A.measure_cube_le k x l))
+  have fin : ∀ l, V (A.cube k x l ∩ P) ≠ ∞ := fun l ↦ A.measure_cube_inter_ne_top k x l P
   have key : ∀ l l' : ℝ, 0 ≤ l → l ≤ l' → ‖F l' - F l‖ ≤ A.Λ * (l' ^ d - l ^ d) := by
     intro l l' hl h
     have hl' : 0 ≤ l' := hl.trans h
@@ -126,9 +143,6 @@ private theorem exists_side_of_pos (A : BoxAtlas d M V κ) (k : κ) {x : Fin d �
   set g : ℝ → ℝ := fun l ↦ posVol V f (A.cube k x l) - K * negVol V f (A.cube k x l) with hg
   by_cases h2 : 0 ≤ g 2
   · exact ⟨2, two_pos, le_rfl, Or.inl (sub_nonneg.1 h2), Or.inl rfl⟩
-  have fin : ∀ (l : ℝ) (P : Set M), V (A.cube k x l ∩ P) ≠ ∞ := fun l P ↦
-    ne_top_of_le_ne_top ENNReal.coe_ne_top
-      ((measure_mono inter_subset_left).trans (A.measure_cube_le k x l))
   have hcont : ContinuousOn (f ∘ A.ψ k) (unitBox d) :=
     hf.comp_continuousOn (A.lipschitzOnWith k).continuousOn
   obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhdsWithin_iff.1 ((hcont x hx) (Ioi_mem_nhds hfx))
@@ -151,7 +165,8 @@ private theorem exists_side_of_pos (A : BoxAtlas d M V κ) (k : κ) {x : Fin d �
     have h := (A.measure_cube_bounds k hx hl' ((min_le_left _ _).trans hl2)).1
     have h0 : 0 < V (A.cube k x l') := pos_iff_ne_zero.2 (right_ne_zero_of_mul
       ((ENNReal.ofReal_pos.2 (by positivity)).trans_le h).ne')
-    exact ENNReal.toReal_pos (h0.trans_le (measure_mono hsub)).ne' (fin l _)
+    exact ENNReal.toReal_pos (h0.trans_le (measure_mono hsub)).ne'
+      (A.measure_cube_inter_ne_top k x l _)
   have neg0 : negVol V f (A.cube k x l₀) = 0 := by
     have : A.cube k x l₀ ∩ {y | f y < 0} = ∅ := by
       refine eq_empty_of_forall_notMem fun y hy ↦ ?_
@@ -190,15 +205,24 @@ theorem exists_side (A : BoxAtlas d M V κ) (k : κ) {x : Fin d → ℝ}
   · exact A.exists_side_of_pos k hx hf h K
   obtain ⟨l, hl, hl2, hu, ht⟩ :=
     A.exists_side_of_pos k hx (f := fun y ↦ -f y) hf.neg (neg_pos.2 h) K
-  have e1 : ∀ S, posVol V (fun y ↦ -f y) S = negVol V f S := by
-    simp [posVol, negVol]
-  have e2 : ∀ S, negVol V (fun y ↦ -f y) S = posVol V f S := by
-    simp [posVol, negVol]
-  simp only [IsUnbalanced, IsThreshold, e1, e2] at hu ht ⊢
+  simp only [IsUnbalanced, IsThreshold, posVol_neg V f, negVol_neg V f] at hu ht ⊢
   exact ⟨l, hl, hl2, hu.symm, ht.imp_right fun ⟨a, b, c⟩ ↦ ⟨b, a, c.symm⟩⟩
 
 /-- The number `#κ · 5^d` of disjoint families of cubes. -/
 @[expose] def familyCount (d : ℕ) (κ : Type*) : ℝ := Nat.card κ * 5 ^ d
+
+/-- The number of families is nonnegative. -/
+theorem familyCount_nonneg (d : ℕ) (κ : Type*) : 0 ≤ familyCount d κ := by
+  unfold familyCount; positivity
+
+/-- If there is at least one box, there is at least one family. -/
+theorem one_le_familyCount (d : ℕ) (κ : Type*) [Finite κ] [Nonempty κ] :
+    1 ≤ familyCount d κ :=
+  one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.2 Nat.card_pos) (one_le_pow₀ (by norm_num))
+
+/-- If there is at least one box, the number of families is positive. -/
+theorem familyCount_pos (d : ℕ) (κ : Type*) [Finite κ] [Nonempty κ] : 0 < familyCount d κ :=
+  one_pos.trans_le (one_le_familyCount d κ)
 
 /-- The constant `K = 100 · #κ · 5^d · V(M) ‖f‖_∞ / ‖f‖₁` of the definition of balanced cubes,
 (3) of the corrigendum. In the corrigendum `#κ = V(M) = ‖f‖₁ = 1`. -/
@@ -210,6 +234,20 @@ theorem exists_side (A : BoxAtlas d M V κ) (k : κ) {x : Fin d → ℝ}
 @[expose] def IsFull (d : ℕ) (κ : Type*) (V : Measure M) (f : M → ℝ) (S : Set M) :
     Prop :=
   (∫ y, |f y| ∂V) / (10 * familyCount d κ * V.real univ) * V.real S ≤ ∫ y in S, |f y| ∂V
+
+omit [BorelSpace M] in
+/-- A continuous function on a compact space with `‖f‖₁ > 0` has positive norm. -/
+theorem norm_pos_of_integral_abs_pos [CompactSpace M] {f : C(M, ℝ)}
+    (hf : 0 < ∫ y, |f y| ∂V) : 0 < ‖f‖ := by
+  refine norm_pos_iff.2 fun h ↦ ?_
+  simp [h] at hf
+
+/-- If `‖f‖₁ > 0`, the space has positive volume. -/
+private lemma measureReal_univ_pos_of_integral_abs_pos {X : Type*} [MeasurableSpace X]
+    {μ : Measure X} [IsFiniteMeasure μ] {f : X → ℝ} (hf : 0 < ∫ y, |f y| ∂μ) :
+    0 < μ.real univ := by
+  have : NeZero μ := ⟨fun h ↦ by simp [h] at hf⟩
+  exact measureReal_univ_pos
 
 /-- The covering theorem of Besicovitch for cubes: there are `multiplicity ≤ 5^d` families of
 pairwise disjoint closed cubes with centres in `β` that together cover `β`. -/
@@ -229,8 +267,7 @@ private theorem exists_disjoint_families (β : Set (Fin d → ℝ)) (L : (Fin d 
   have disj : ∀ i, (Subtype.val '' t i).PairwiseDisjoint fun x ↦ closedBall x (L x / 2) :=
     fun i ↦ Subtype.val_injective.injOn.pairwiseDisjoint_image.2 (tdisj i)
   refine ⟨fun i ↦ Subtype.val '' t i, fun i ↦ Subtype.coe_image_subset _ _, disj, fun i ↦ ?_, ?_⟩
-  · exact (disj i).countable_of_nonempty_interior fun x _ ↦
-      (nonempty_ball.2 (half_pos (Lpos x))).mono ball_subset_interior_closedBall
+  · exact countable_of_pairwiseDisjoint_closedBall (fun x _ ↦ half_pos (Lpos x)) (disj i)
   · intro u hu
     obtain ⟨i, hi⟩ := mem_iUnion.1 (tcover ⟨⟨u, hu⟩, rfl⟩)
     obtain ⟨j, hj, huj⟩ := mem_iUnion₂.1 hi
@@ -249,20 +286,14 @@ private theorem le_tsum_full [CompactSpace M] [IsFiniteMeasure V] (A : BoxAtlas 
     (Summable fun x : s ↦ ∫ y in A.cube k x (L x), |f y| ∂V) ∧
       9 / 10 * (∫ y, |f y| ∂V) / familyCount d κ ≤
         ∑' x : s, ∫ y in A.cube k x (L x), |f y| ∂V := by
-  classical
   intro s
   have int : Integrable (fun y ↦ |f y|) V :=
-    integrableOn_univ.1 (ContinuousOn.integrableOn_compact isCompact_univ (by fun_prop))
+    (by fun_prop : Continuous fun y ↦ |f y|).integrable_of_hasCompactSupport (.of_compactSpace _)
   set m := ∫ y, |f y| ∂V
   set S : (Fin d → ℝ) → Set M := fun x ↦ A.cube k x (L x)
-  have Smeas : ∀ x, MeasurableSet (S x) := fun x ↦
-    (A.isCompact_cube k x _).isClosed.measurableSet
-  have Sdisj : Pairwise (Function.onFun Disjoint fun x : T ↦ S x) := by
-    intro x y hxy
-    have h := Tdisj x.property y.property (Subtype.coe_injective.ne hxy)
-    refine disjoint_left.2 ?_
-    rintro _ ⟨u, hu, rfl⟩ ⟨v, hv, e⟩
-    exact disjoint_left.1 h hu.1 (A.injOn_ψ k hv.2 hu.2 e ▸ hv.1)
+  have Smeas : ∀ x, MeasurableSet (S x) := fun x ↦ (A.isCompact_cube k x _).measurableSet
+  have Sdisj : Pairwise (Function.onFun Disjoint fun x : T ↦ S x) :=
+    (A.pairwiseDisjoint_cube k Tdisj).subtype _ _
   set G : (Fin d → ℝ) → ℝ := fun x ↦ ∫ y in S x, |f y| ∂V
   have G0 : ∀ x, 0 ≤ G x := fun x ↦ integral_nonneg fun y ↦ abs_nonneg _
   have := Tcount.to_subtype
@@ -305,6 +336,80 @@ private theorem le_tsum_full [CompactSpace M] [IsFiniteMeasure V] (A : BoxAtlas 
   change m / familyCount d κ ≤ ∑' x : T, G x at hp
   linarith
 
+/-- The families of cubes cover `{f ≠ 0}`, so the mass of `|f|` is at most the sum of the masses
+of all the cubes. -/
+private theorem integral_abs_le_sum_tsum [CompactSpace M] [IsFiniteMeasure V]
+    {ι : Type*} [Fintype ι] (A : BoxAtlas d M V κ) (f : C(M, ℝ)) (κf : ι → κ)
+    (T : ι → Set (Fin d → ℝ)) (L : κ → (Fin d → ℝ) → ℝ) (Tcount : ∀ p, (T p).Countable)
+    (Tdisj : ∀ p, (T p).PairwiseDisjoint fun x ↦ closedBall x (L (κf p) x / 2))
+    (cover : ∀ k, ∀ u ∈ unitBox d, f (A.ψ k u) ≠ 0 →
+      ∃ p, κf p = k ∧ ∃ x ∈ T p, u ∈ closedBall x (L k x / 2)) :
+    ∫ y, |f y| ∂V ≤ ∑ p, ∑' x : T p, ∫ y in A.cube (κf p) x (L (κf p) x), |f y| ∂V := by
+  have int : Integrable (fun y ↦ |f y|) V :=
+    (by fun_prop : Continuous fun y ↦ |f y|).integrable_of_hasCompactSupport (.of_compactSpace _)
+  set U : ι → Set M := fun p ↦ ⋃ x : T p, A.cube (κf p) x (L (κf p) x)
+  have sum : ∀ p, ∑' x : T p, ∫ y in A.cube (κf p) x (L (κf p) x), |f y| ∂V =
+      ∫ y in U p, |f y| ∂V := by
+    intro p
+    have := (Tcount p).to_subtype
+    exact (hasSum_integral_iUnion (fun x : T p ↦ (A.isCompact_cube _ _ _).measurableSet)
+      ((A.pairwiseDisjoint_cube _ (Tdisj p)).subtype _ _) int.integrableOn).tsum_eq
+  have zero : ∀ y ∉ ⋃ p, U p, |f y| = 0 := by
+    intro y hy
+    rw [abs_eq_zero]
+    by_contra h
+    apply hy
+    have : y ∈ ⋃ k, A.ψ k '' unitBox d := A.iUnion_eq ▸ mem_univ y
+    obtain ⟨k, u, hu, rfl⟩ := mem_iUnion.1 this
+    obtain ⟨p, rfl, x, hx, hux⟩ := cover k u hu h
+    exact mem_iUnion.2 ⟨p, mem_iUnion.2 ⟨⟨x, hx⟩, u, ⟨hux, hu⟩, rfl⟩⟩
+  have le : V.restrict (⋃ p, U p) ≤ ∑ p, V.restrict (U p) :=
+    Measure.restrict_iUnion_le.trans_eq (Measure.sum_fintype _)
+  calc ∫ y, |f y| ∂V = ∫ y in ⋃ p, U p, |f y| ∂V :=
+        (setIntegral_eq_integral_of_forall_compl_eq_zero zero).symm
+    _ ≤ ∫ y, |f y| ∂(∑ p, V.restrict (U p)) :=
+        integral_mono_measure le (.of_forall fun y ↦ abs_nonneg _)
+          (integrable_finsetSum_measure.2 fun p _ ↦ int.restrict)
+    _ = ∑ p, ∫ y in U p, |f y| ∂V := integral_finsetSum_measure fun p _ ↦ int.restrict
+    _ = _ := Finset.sum_congr rfl fun p _ ↦ (sum p).symm
+
+/-- One of the `#κ · 5^d` families of cubes given by the covering theorem has a fixed part of the
+mass of `|f|`. -/
+private theorem exists_family_le [CompactSpace M] [Finite κ] [IsFiniteMeasure V]
+    (A : BoxAtlas d M V κ) (f : C(M, ℝ)) (hf : 0 < ∫ y, |f y| ∂V) {N : ℕ} (hN : N ≤ 5 ^ d)
+    (t : κ → Fin N → Set (Fin d → ℝ)) (L : κ → (Fin d → ℝ) → ℝ)
+    (tcount : ∀ k i, (t k i).Countable)
+    (tdisj : ∀ k i, (t k i).PairwiseDisjoint fun x ↦ closedBall x (L k x / 2))
+    (tcover : ∀ k, {x | x ∈ unitBox d ∧ f (A.ψ k x) ≠ 0} ⊆
+      ⋃ i, ⋃ x ∈ t k i, closedBall x (L k x / 2)) :
+    ∃ k i, (∫ y, |f y| ∂V) / familyCount d κ ≤
+      ∑' x : t k i, ∫ y in A.cube k x (L k x), |f y| ∂V := by
+  have := Fintype.ofFinite κ
+  have mass := A.integral_abs_le_sum_tsum f (ι := κ × Fin N) Prod.fst (fun p ↦ t p.1 p.2) L
+    (fun p ↦ tcount p.1 p.2) (fun p ↦ tdisj p.1 p.2) fun k u hu h ↦ by
+      obtain ⟨i, hi⟩ := mem_iUnion.1 (tcover k ⟨hu, h⟩)
+      obtain ⟨x, hx, hux⟩ := mem_iUnion₂.1 hi
+      exact ⟨(k, i), rfl, x, hx, hux⟩
+  set G : κ × Fin N → ℝ := fun p ↦ ∑' x : t p.1 p.2, ∫ y in A.cube p.1 x (L p.1 x), |f y| ∂V
+  change _ ≤ ∑ p, G p at mass
+  have : Nonempty (κ × Fin N) := by
+    by_contra h
+    rw [not_nonempty_iff] at h
+    rw [Fintype.sum_empty] at mass
+    exact hf.not_ge mass
+  have : Nonempty κ := this.map Prod.fst
+  obtain ⟨p, -, hp⟩ := Finset.exists_max_image Finset.univ G Finset.univ_nonempty
+  refine ⟨p.1, p.2, (div_le_iff₀' (familyCount_pos d κ)).2
+    (mass.trans ((Finset.sum_le_card_nsmul _ _ _ hp).trans ?_))⟩
+  rw [nsmul_eq_mul]
+  refine mul_le_mul_of_nonneg_right ?_
+    (tsum_nonneg fun x ↦ integral_nonneg fun y ↦ abs_nonneg _)
+  have : Fintype.card (κ × Fin N) ≤ Nat.card κ * 5 ^ d := by
+    rw [Fintype.card_prod, Fintype.card_fin, Nat.card_eq_fintype_card]
+    exact Nat.mul_le_mul_left _ hN
+  unfold familyCount
+  exact_mod_cast this
+
 /-- **The selection of the cubes** (it replaces Proposition 2 and Remark 1). There is a countable
 family of cubes `Q_x`, with centres `x ∈ s` in one of the boxes and sides `0 < l(x) ≤ 2`, that are
 pairwise disjoint, full, unbalanced, in the limit case unless they are the whole box, and
@@ -320,30 +425,15 @@ theorem exists_selection [CompactSpace M] [Finite κ] (A : BoxAtlas d M V κ) (f
       (Summable fun x : s ↦ ∫ y in A.cube k x (l x), |f y| ∂V) ∧
       9 / 10 * (∫ y, |f y| ∂V) / familyCount d κ ≤
         ∑' x : s, ∫ y in A.cube k x (l x), |f y| ∂V := by
-  classical
-  have := Fintype.ofFinite κ
   have := A.isFiniteMeasure
-  set m := ∫ y, |f y| ∂V with hm
   set K := balanceConst d κ V f
-  have int : Integrable (fun y ↦ |f y|) V :=
-    integrableOn_univ.1 (ContinuousOn.integrableOn_compact isCompact_univ (by fun_prop))
   have hκ : Nonempty κ := by
     by_contra h
     rw [not_nonempty_iff] at h
     have : IsEmpty M := by
       rw [← univ_eq_empty_iff, ← A.iUnion_eq, iUnion_of_empty]
-    rw [hm, integral_of_isEmpty] at hf
+    rw [integral_of_isEmpty] at hf
     exact lt_irrefl _ hf
-  have hV : 0 < V.real univ := by
-    refine measureReal_nonneg.lt_of_ne fun h ↦ ?_
-    have : V = 0 := by
-      rw [← Measure.measure_univ_eq_zero]
-      exact (measureReal_eq_zero_iff).1 h.symm
-    rw [hm, this, integral_zero_measure] at hf
-    exact lt_irrefl _ hf
-  have hK₀ : 0 < familyCount d κ := by
-    have : 0 < Nat.card κ := Nat.card_pos
-    unfold familyCount; positivity
   -- the points at which `f` does not vanish, and the side of the cube at each of them
   set β : κ → Set (Fin d → ℝ) := fun k ↦ {x | x ∈ unitBox d ∧ f (A.ψ k x) ≠ 0}
   have side : ∀ (k : κ) (x : Fin d → ℝ), ∃ l : ℝ, 0 < l ∧ l ≤ 2 ∧ (x ∈ β k →
@@ -355,77 +445,20 @@ theorem exists_selection [CompactSpace M] [Finite κ] (A : BoxAtlas d M V κ) (f
     · exact ⟨1, one_pos, one_le_two, fun h' ↦ absurd h' h⟩
   choose L Lpos Lle Lspec using side
   -- the covering theorem of Besicovitch in each box
-  set N := Besicovitch.multiplicity (Fin d → ℝ)
-  have hN : N ≤ 5 ^ d := by
+  have hN : Besicovitch.multiplicity (Fin d → ℝ) ≤ 5 ^ d := by
     simpa using Besicovitch.multiplicity_le (E := Fin d → ℝ)
-  have cover := fun k ↦ exists_disjoint_families (β k) (L k) (Lpos k) (Lle k)
-  choose t tsub tdisj tcount tcover using cover
-  set T : κ × Fin N → Set (Fin d → ℝ) := fun p ↦ t p.1 p.2
-  have Tsub : ∀ p, T p ⊆ β p.1 := fun p ↦ tsub p.1 p.2
-  have Tdisj : ∀ p, (T p).PairwiseDisjoint fun x ↦ closedBall x (L p.1 x / 2) := fun p ↦
-    tdisj p.1 p.2
-  have Tcount : ∀ p, (T p).Countable := fun p ↦ tcount p.1 p.2
-  set S : κ → (Fin d → ℝ) → Set M := fun k x ↦ A.cube k x (L k x)
-  have Smeas : ∀ k x, MeasurableSet (S k x) := fun k x ↦
-    (A.isCompact_cube k x _).isClosed.measurableSet
-  have Sdisj : ∀ p, Pairwise (Function.onFun Disjoint fun x : T p ↦ S p.1 x) := by
-    intro p x y hxy
-    have h := Tdisj p x.property y.property (Subtype.coe_injective.ne hxy)
-    refine disjoint_left.2 ?_
-    rintro _ ⟨u, hu, rfl⟩ ⟨v, hv, e⟩
-    exact disjoint_left.1 h hu.1 (A.injOn_ψ p.1 hv.2 hu.2 e ▸ hv.1)
-  set G : κ → (Fin d → ℝ) → ℝ := fun k x ↦ ∫ y in S k x, |f y| ∂V
-  have G0 : ∀ k x, 0 ≤ G k x := fun k x ↦ integral_nonneg fun y ↦ abs_nonneg _
-  have sumG : ∀ p, HasSum (fun x : T p ↦ G p.1 x) (∫ y in ⋃ x : T p, S p.1 x, |f y| ∂V) := by
-    intro p
-    have := (Tcount p).to_subtype
-    exact hasSum_integral_iUnion (fun x ↦ Smeas _ _) (Sdisj p) int.integrableOn
+  choose t tsub tdisj tcount tcover using
+    fun k ↦ exists_disjoint_families (β k) (L k) (Lpos k) (Lle k)
   -- one of the families has a fixed part of the mass
-  have mass : m ≤ ∑ p, ∑' x : T p, G p.1 x := by
-    set U : κ × Fin N → Set M := fun p ↦ ⋃ x : T p, S p.1 x
-    have zero : ∀ y ∉ ⋃ p, U p, |f y| = 0 := by
-      intro y hy
-      rw [abs_eq_zero]
-      by_contra h
-      apply hy
-      have : y ∈ ⋃ k, A.ψ k '' unitBox d := A.iUnion_eq ▸ mem_univ y
-      obtain ⟨k, u, hu, rfl⟩ := mem_iUnion.1 this
-      obtain ⟨i, hi⟩ := mem_iUnion.1 (tcover k (show u ∈ β k from ⟨hu, h⟩))
-      obtain ⟨j, hj, huj⟩ := mem_iUnion₂.1 hi
-      exact mem_iUnion.2 ⟨(k, i), mem_iUnion.2 ⟨⟨j, hj⟩, u, ⟨huj, hu⟩, rfl⟩⟩
-    have le : V.restrict (⋃ p, U p) ≤ ∑ p, V.restrict (U p) :=
-      Measure.restrict_iUnion_le.trans_eq (Measure.sum_fintype _)
-    calc m = ∫ y in ⋃ p, U p, |f y| ∂V :=
-          (setIntegral_eq_integral_of_forall_compl_eq_zero zero).symm
-      _ ≤ ∫ y, |f y| ∂(∑ p, V.restrict (U p)) :=
-          integral_mono_measure le (.of_forall fun y ↦ abs_nonneg _)
-            (integrable_finsetSum_measure.2 fun p _ ↦ int.restrict)
-      _ = ∑ p, ∫ y in U p, |f y| ∂V := integral_finsetSum_measure fun p _ ↦ int.restrict
-      _ = ∑ p, ∑' x : T p, G p.1 x := Finset.sum_congr rfl fun p _ ↦ (sumG p).tsum_eq.symm
-  have big : ∃ p, m / familyCount d κ ≤ ∑' x : T p, G p.1 x := by
-    have : Nonempty (κ × Fin N) := by
-      by_contra h
-      rw [not_nonempty_iff] at h
-      rw [Fintype.sum_empty] at mass
-      exact hf.not_ge mass
-    obtain ⟨p, -, hp⟩ := Finset.exists_max_image Finset.univ
-      (fun p ↦ ∑' x : T p, G p.1 x) Finset.univ_nonempty
-    refine ⟨p, (div_le_iff₀' hK₀).2 (mass.trans ((Finset.sum_le_card_nsmul _ _ _ hp).trans ?_))⟩
-    rw [nsmul_eq_mul]
-    refine mul_le_mul_of_nonneg_right ?_ (tsum_nonneg fun x ↦ G0 _ _)
-    have : Fintype.card (κ × Fin N) ≤ Nat.card κ * 5 ^ d := by
-      rw [Fintype.card_prod, Fintype.card_fin, Nat.card_eq_fintype_card]
-      exact Nat.mul_le_mul_left _ hN
-    unfold familyCount
-    exact_mod_cast this
-  obtain ⟨p, hp⟩ := big
+  obtain ⟨k, i, hp⟩ := A.exists_family_le f hf hN t L tcount tdisj tcover
   -- remove the cubes that are not full
-  obtain ⟨full1, full2⟩ := A.le_tsum_full f p.1 (T p) (L p.1) (Tcount p) (Tdisj p) hf hV hK₀ hp
-  set s : Set (Fin d → ℝ) := {x | x ∈ T p ∧ IsFull d κ V f (A.cube p.1 x (L p.1 x))}
-  have sT : s ⊆ T p := fun x hx ↦ hx.1
-  exact ⟨p.1, s, L p.1, (Tcount p).mono sT, fun x hx ↦ (Tsub p (sT hx)).1,
-    fun x _ ↦ ⟨Lpos _ _, Lle _ _⟩, (Tdisj p).subset sT, fun x hx ↦ hx.2,
-    fun x hx ↦ (Lspec _ _ (Tsub p (sT hx))).1, fun x hx ↦ (Lspec _ _ (Tsub p (sT hx))).2,
+  obtain ⟨full1, full2⟩ := A.le_tsum_full f k (t k i) (L k) (tcount k i) (tdisj k i) hf
+    (measureReal_univ_pos_of_integral_abs_pos hf) (familyCount_pos d κ) hp
+  set s : Set (Fin d → ℝ) := {x | x ∈ t k i ∧ IsFull d κ V f (A.cube k x (L k x))}
+  have sT : s ⊆ t k i := fun x hx ↦ hx.1
+  exact ⟨k, s, L k, (tcount k i).mono sT, fun x hx ↦ (tsub k i (sT hx)).1,
+    fun x _ ↦ ⟨Lpos _ _, Lle _ _⟩, (tdisj k i).subset sT, fun x hx ↦ hx.2,
+    fun x hx ↦ (Lspec _ _ (tsub k i (sT hx))).1, fun x hx ↦ (Lspec _ _ (tsub k i (sT hx))).2,
     full1, full2⟩
 
 /-- **Lemma 1.** In a full cube with `K V_f^-(S) ≤ V_f^+(S)`: `∫_S f⁻ ≤ (1/9) ∫_S f⁺` and
@@ -449,25 +482,18 @@ theorem lemma1 [CompactSpace M] [Finite κ] [Nonempty κ] [IsFiniteMeasure V] (f
     · simp only [indicator, mem_ofPred_eq, h, ite_false]
       exact max_le (by linarith) le_rfl
   have ip : Integrable (fun y ↦ max (f y) 0) (V.restrict S) :=
-    (integrableOn_univ.1
-      (ContinuousOn.integrableOn_compact isCompact_univ (by fun_prop))).integrableOn
+    ((by fun_prop : Continuous fun y ↦ max (f y) 0).integrable_of_hasCompactSupport
+      (.of_compactSpace _)).restrict
   have im : Integrable (fun y ↦ max (-f y) 0) (V.restrict S) :=
-    (integrableOn_univ.1
-      (ContinuousOn.integrableOn_compact isCompact_univ (by fun_prop))).integrableOn
+    ((by fun_prop : Continuous fun y ↦ max (-f y) 0).integrable_of_hasCompactSupport
+      (.of_compactSpace _)).restrict
   have sum : ∫ y in S, |f y| ∂V = ∫ y in S, max (f y) 0 ∂V + ∫ y in S, max (-f y) 0 ∂V := by
     rw [← integral_add ip im]; congr 1; ext y
     rcases le_total 0 (f y) with h | h
     · rw [abs_of_nonneg h, max_eq_left h, max_eq_right (by linarith), add_zero]
     · rw [abs_of_nonpos h, max_eq_right h, max_eq_left (by linarith), zero_add]
-  have hV : 0 < V.real univ := by
-    refine measureReal_nonneg.lt_of_ne fun h ↦ ?_
-    have : V = 0 := by
-      rw [← Measure.measure_univ_eq_zero]
-      exact (measureReal_eq_zero_iff).1 h.symm
-    simp [this] at hf
-  have hK : 0 < familyCount d κ := by
-    have : 0 < Nat.card κ := Nat.card_pos
-    unfold familyCount; positivity
+  have hV : 0 < V.real univ := measureReal_univ_pos_of_integral_abs_pos hf
+  have hK : 0 < familyCount d κ := familyCount_pos d κ
   have hle : posVol V f S ≤ V.real S := measureReal_mono inter_subset_left
   unfold IsFull at hfull
   unfold balanceConst at hunb
