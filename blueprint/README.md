@@ -14,6 +14,7 @@ One file per module; the Lean statements are in `VasersteinUncertainty/<Module>.
 | M09_Manifold | `ManifoldBasic`, `Manifold` | Theorem 2 | M07, `ManifoldDefs` |
 | M10_Eigenfunctions | `Eigenfunctions` | Theorem 3, (19), (21), consequence for nodal sets | M02, M09 |
 | M11_Example | `Example` | Proposition 5 and the remark after it | M01, M08 |
+| M12_KernelEstimate | `Eigenbasis`, `KernelEstimate` | (20), quoted in the paper | `ManifoldDefs`, `BeurlingLandau/` |
 
 ## Notation and conventions
 `W₁(μ,ν)` = `vaserstein μ ν ∈ [0,∞]`; `W₁(f⁺,f⁻)` = `transportCost V f`; `f^±dV` = `posMeasure V f`, `negMeasure V f`; `Z(f)` = `zeroSet f`.
@@ -28,4 +29,4 @@ auxiliary modules use `μH[n]`. In M04-M07 `d = n+1`. On `Fin d → ℝ` the dis
 * Theorem 2: `M` is connected, and an isoperimetric inequality on the whole `M` closes a gap of the sketch (a first cell can be unbalanced).
 * Theorem 3: (20) is stated for `L ≥ lam₁`, because it is false as `L → 0`; `V(M) = 1` is not needed.
 * Proposition 1: the plans are averaged; no density argument.
-* The only quoted result that is not proved is Sogge's estimate (20), hypothesis `SoggeKernelEstimate`.
+* (20) is quoted in the paper from Sogge; here it is proved (M12) with the finite propagation speed, from the formalization of MR2956935. No quoted result is assumed.

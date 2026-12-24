@@ -9,8 +9,10 @@ public import VasersteinUncertainty.Atlas
 public import VasersteinUncertainty.BoxIsoperimetric
 public import VasersteinUncertainty.Defs
 public import VasersteinUncertainty.Duality
+public import VasersteinUncertainty.Eigenbasis
 public import VasersteinUncertainty.Eigenfunctions
 public import VasersteinUncertainty.Example
+public import VasersteinUncertainty.KernelEstimate
 public import VasersteinUncertainty.LowerBounds
 public import VasersteinUncertainty.Manifold
 public import VasersteinUncertainty.ManifoldBasic

@@ -16,7 +16,7 @@ The theorems are correct, with one precision in Theorem 2: `M` must be connected
 7. **Page 11, sketch of the proof of Theorem 2.** The process begins with the cells `M^l`, and `f` does not need to have mean zero in each of them. So a cell `M^l` can be unbalanced from the beginning (for instance, `f > 0` there), and then it says nothing about the zero set. This can happen for all the cells that are selected. The proof is completed with an isoperimetric inequality on the whole of `M`:
    `H^{d-1}(Z(f)) ≳ min(V{f>0}, V{f<0})^{(d-1)/d}` (`BoxAtlas.exists_isoperimetric`), and this is where the connectedness is used. (Also `t_i` has a spurious `t`.)
 8. **Pages 4 and 5, proof of Proposition 1.** With the printed `ρ_n` the first marginal is `δ₁` and the second one is `δ₀`. The last step, from Dirac deltas to all probability measures by weak-* density, is not justified, since the cost is not known to be continuous. It is enough to average the plans with respect to `μ × ν` (`exists_isSignedCoupling_lintegral_le`).
-9. **Page 13, (20).** The estimate is false when `L → 0`: `B_L` is then the constant `1/V(M)` and the right side tends to `0`. It is needed only for `L ≥ λ₁` (`SoggeKernelEstimate`). If `0 < L < λ₁` one applies the result for `λ₁` (`vaserstein_le_of_orthogonal`).
+9. **Page 13, (20).** The estimate is false when `L → 0`: `B_L` is then the constant `1/V(M)` and the right side tends to `0`. It is true, and needed, only for `L ≥ λ₁` (`exists_abs_bernsteinKernel_le`). If `0 < L < λ₁` one applies the result for `λ₁` (`vaserstein_le_of_orthogonal`).
 10. **Pages 11 and 12, Proposition 5.** One needs `ε` small, and `H^{d-1}(Z) = 1` depends on the normalization of the Hausdorff measure (`hausdorffMeasure_zeroSet_exampleFun`). `h_ε` is antisymmetric, not symmetric.
 11. **Page 13, remark after Proposition 5.** The constant in (1) cannot be greater than `1`: the same functions `f_ε` show that it cannot be greater than `1/2` (`remark_best_constant`), since `W₁ ≈ ε/2`, `‖f_ε‖_∞ = 1/ε` and `‖f_ε‖₁ ≈ 1` when the peaks of `h_ε` are at `1/2 ± ε/2`; the paper does not give their position. This is not the best that one can get: if the peak is replaced by a plateau of height `1/ε` and width `ε/2`, then `W₁ ≈ ε/4` and the constant cannot be greater than `1/4` (this is not in Lean).
 12. **Page 13, normalization.** `V(M) = 1` is not needed, neither for the theorem nor for its proof (`integral_bernsteinKernel`).
@@ -33,6 +33,9 @@ The theorems are correct, with one precision in Theorem 2: `M` must be connected
 5. **Proposition 4** (`BoxAtlas.exists_mul_sq_le_lintegral_infEDist`). Instead of the formula with the distribution function we use Markov's inequality at half of the crossover point. One loses a factor `2`, and there is no special case when the cube is the whole space.
 6. **Proposition 1** (`proposition1`). The plans of the paper are averaged (item 1.8).
 7. **Theorem 3.** The proof is the one of the paper. For (21) we integrate in the variable `t`, before the substitution `t = (1+√L s)^{-N+1}`.
+8. **The estimate (20)** (`exists_abs_bernsteinKernel_le`), which the paper quotes from Lemma 2.1 of Sogge's article. We use the proof of the formalization of MR2956935 (J. Ortega-Cerdà, B. Pridhnani, *Beurling–Landau's density on compact manifolds*, Lemma 1), copied in `BeurlingLandau/`: the finite propagation speed of `cos(t√(-Δ))` and the bound of the functions of the spectral spaces, without the parametrix of the wave equation.
+   It gives `|∑ H(√λ_i/Λ) φ_i(x) φ_i(y)| ≤ C Λ^d (1 + Λ d(x, y))^{-N}` for `Λ ≥ 1`, for one orthonormal basis and for `H` smooth, even and supported in `[-1, 1]`; we take `H(t) = a(t²)` and `Λ = √L`. Two points are added: the kernel does not depend on the basis (`kernel_eq_of_isLaplace`), so neither does `C`; and for `λ₁ ≤ L ≤ 1` the estimate is a bound of finitely many functions.
+   We compared the statement with (20) in the paper, not with the text of Sogge's article.
 
 ## 3. What is not needed
 
@@ -42,6 +45,5 @@ The theorems are correct, with one precision in Theorem 2: `M` must be connected
 
 ## 4. What is assumed, and what is not formalized
 
-1. **Assumed**: the estimate (20) for `L ≥ λ₁` (`SoggeKernelEstimate`), that the paper quotes from Lemma 2.1 of Sogge's article. It is used only in Theorem 3 and in the bound for the nodal sets. The estimate says that a smooth function of `-Δ/L` has a kernel concentrated near the diagonal at the scale `1/√L`; the known proofs use the parametrix of the wave equation or Gaussian bounds of the heat kernel, and neither is available for
-   compact manifolds in Mathlib or in Tau Ceti. We compared the hypothesis with (20) in the paper, not with the text of Sogge's article.
+1. **Assumed**: nothing. In the version `v1.0` the estimate (20) was a hypothesis of Theorem 3 and of the bound for the nodal sets; now it is proved (item 2.8).
 2. **Not formalized**: Proposition 2 and Remark 1 of the paper (item 1.1); the remarks on manifolds with boundary (page 3) and on elliptic operators (item 1.13); the results that the paper only mentions: (1) with its history, the Conjecture for `p > 1`, Yau's conjecture.

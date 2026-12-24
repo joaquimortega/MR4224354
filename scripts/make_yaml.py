@@ -45,7 +45,7 @@ project:
 
     Techniques. Stopping time and the Besicovitch covering theorem (the argument of the corrigendum); a relative
     isoperimetric inequality for zero sets in boxes; Monge–Kantorovich duality (Tau Ceti), extended to finite
-    measures; signed transport plans given by a spectral kernel.
+    measures; signed transport plans given by a spectral kernel; finite propagation speed.
 
     The formalization was directed by an author of the paper (J. Ortega-Cerdà). NOTEBOOK.md records the
     errors and gaps, the misprints, and the simplifications; a corrected version of the paper is
@@ -84,10 +84,15 @@ sources:
     location: "Lemma 2.1, as quoted in the paper, (20)"
     relationship: "background"
     note: >-
-      Hypothesis SoggeKernelEstimate of Theorem 3 and of its consequence. The proof needs the parametrix of the
-      wave equation or Gaussian bounds of the heat kernel on a compact manifold, not available in the libraries.
+      The estimate (20) is proved (exists_abs_bernsteinKernel_le) by finite propagation speed, not with the
+      parametrix of the wave equation. The statement was compared with the paper, not with this article.
 
 related_formalizations:
+  - id: "https://github.com/joaquimortega/MR2956935"
+    relationship: "builds-on"
+    note: >-
+      13 files copied without changes in BeurlingLandau/ (VENDORED.md): decay of the spectral kernels of the
+      Laplacian on a compact Riemannian manifold.
   - id: "https://github.com/joaquimortega/AnalysisToolkit"
     relationship: "builds-on"
     note: "Dependency (v0.3.0); it fixes the versions of Mathlib and Tau Ceti."
@@ -103,8 +108,8 @@ classification:
 
 status:
   scope: >-
-    {len(T)} theorems checked by comparator, without sorry. One hypothesis from the literature
-    (SoggeKernelEstimate), only in Theorem 3 and its consequence for nodal sets.
+    {len(T)} theorems checked by comparator, without sorry and without hypotheses from the
+    literature.
     {len(files)} files, {lines} lines.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -145,13 +150,13 @@ fidelity:
     because its distance is finite. The Riemannian volume is characterized by dV = √det(g_ij) dy in the charts
     (IsRiemannianVolume), and the Laplacian is the trace of the Levi-Civita derivative of the gradient; both are
     the ones of Tau Ceti (isRiemannianVolume_riemannianVolume, laplacian_eq_laplaceBeltrami). H^{d-1} is the Hausdorff measure with the Euclidean
-    normalization. The estimate (20) is assumed only for L ≥ λ₁. The dyadic selection of the paper is
+    normalization. The estimate (20) is proved for L ≥ λ₁; it is false as L → 0. The dyadic selection of the paper is
     replaced by the one of the corrigendum.
 
 review:
   status: "agent-reviewed"
   reviewers:
-    - "Independent referee agents (reviews/rv1, rv2, rv3)"
+    - "Independent referee agents (reviews/rv1 to rv5)"
   notes: >-
     Definitions, statements and proof documents were reviewed by agents. The few statements added or changed
     in answer to the reviews were not reviewed again. The main statements are checked by lake comparator
@@ -171,7 +176,7 @@ body = "".join(f'''    - declaration: "{t}"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
-      literature_dependencies: {'["Sogge 1987, Lemma 2.1 (hypothesis SoggeKernelEstimate)"]' if "SoggeKernelEstimate" in statement(t) else "[]"}
+      literature_dependencies: []
 ''' for t in T)
 open("formalization.yaml", "w", encoding="utf-8").write(HEAD + body + TAIL.replace("@WALL@", WALL))
 print(len(T), "theorems", len(files), "files", lines, "lines")

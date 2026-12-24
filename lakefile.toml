@@ -20,6 +20,14 @@ weak.linter.mathlibStandardSet = true
 weak.linter.unusedVariables.analyzeTactics = true
 weak.linter.style.longFile = 1500
 
+# Vendored, unchanged (see VENDORED.md): the decay of the spectral kernels of the Laplacian on a
+# compact Riemannian manifold, from MR2956935.
+[[lean_lib]]
+name = "BeurlingLandau"
+[lean_lib.leanOptions]
+weak.linter.mathlibStandardSet = true
+weak.linter.unusedVariables.analyzeTactics = true
+
 # Self-contained statements file and its solution, checked by the comparator (see comparator/).
 [[lean_lib]]
 name = "VasersteinUncertaintyChallenge"

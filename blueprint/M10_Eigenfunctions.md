@@ -36,3 +36,4 @@ theorem memLp_red {X : Type*} [MeasurableSpace X] {V : Measure X} {f : X → ℝ
 * `vaserstein_le_of_orthogonal`: the case `L ≥ lam₁` is `transportCost_le_of_lam_one_le`; `C₂₀` is replaced by `max C₂₀ 0`.
 * `theorem3`: the lemma `memLp_red` above is `memLp_of_tendsto_eLpNorm_sub`.
 * The Laplacian of the project is turned into the one of Tau Ceti with `laplacian_eq_laplaceBeltrami` (`IsLaplaceEigenfunction.laplaceBeltrami_eq`).
+* The facts on eigenfunctions and the existence of the basis are in the module `Eigenbasis`. The hypothesis `SoggeKernelEstimate` of this document, the estimate (20), is now a theorem, see M12.

@@ -30,15 +30,16 @@ The proof of Theorem 1 is the one of the corrigendum, with the Besicovitch cover
 | Corrigendum: stopping time and selection of the cubes | `BoxAtlas.exists_side`, `BoxAtlas.exists_selection` |
 | **Lemma 1**, **Propositions 3, 4** | `BoxAtlas.lemma1`, `BoxAtlas.proposition3`, `BoxAtlas.proposition4` |
 | The integral of `B_L`, from (19); (21) | `integral_bernsteinKernel`, `exists_lintegral_kernel_le` |
+| **(20)**, the estimate of the kernel `B_L` | `exists_abs_bernsteinKernel_le` |
 | **Proposition 5** and the remark after it | `integral_exampleFun`, `norm_exampleFun`, `integral_abs_exampleFun`, `zeroSet_exampleFun`, `hausdorffMeasure_zeroSet_exampleFun`, `vaserstein_exampleFun`, `proposition5`, `remark_best_constant` |
 
 ### Conventions of the statements
 
 The dimension is `d ≥ 1` and `W₁` has values in `[0, ∞]`. The volume of `M` is a measure `V` with `dV = √det(g_ij) dy` in the charts (`IsRiemannianVolume`), and the distance of `M` is the Riemannian distance. Eigenfunctions are smooth functions with `-Δφ = λφ` at every point. `H^{d-1}` is `μHE[d-1]`, normalized as the Lebesgue measure of `ℝ^{d-1}`.
 
-### The hypothesis from the literature
+### Results that the paper quotes
 
-Theorem 3 and its consequence have one hypothesis, `SoggeKernelEstimate`: the estimate (20) of the kernel `B_L`, that the paper quotes from C. D. Sogge, *On the convergence of Riesz means on compact manifolds*, Ann. of Math. 126 (1987), Lemma 2.1. Its proof needs the parametrix of the wave equation or Gaussian bounds of the heat kernel on a compact manifold, and neither is in Mathlib or in Tau Ceti. Theorems 1 and 2, and the rest, have no hypothesis of this kind. The other results that the paper quotes are proved: the isoperimetric inequality here; the duality and the existence of the basis of eigenfunctions (`exists_isLaplaceEigenbasis`) from Tau Ceti.
+There is no hypothesis from the literature. The isoperimetric inequality (10) is proved here, in the form that is needed. The estimate (20) of the kernel `B_L`, quoted from C. D. Sogge, Ann. of Math. 126 (1987), Lemma 2.1, is `exists_abs_bernsteinKernel_le`; its proof uses the formalization of J. Ortega-Cerdà and B. Pridhnani, *Beurling–Landau's density on compact manifolds* ([`joaquimortega/MR2956935`](https://github.com/joaquimortega/MR2956935)), copied in `BeurlingLandau/`, see [`VENDORED.md`](VENDORED.md). The duality and the existence of the basis of eigenfunctions (`exists_isLaplaceEigenbasis`) come from Tau Ceti.
 
 ### Not formalized
 
@@ -51,16 +52,16 @@ The theorems are correct; in Theorem 2 `M` must be connected. [`NOTEBOOK.md`](NO
 - **The sketch of the proof of Theorem 2** (1.7): a first cell can be unbalanced, and then the argument gives nothing. An isoperimetric inequality on the whole manifold closes the gap.
 - **Proposition 4** (1.4): the cubes where `f⁻` dominates need the other factor of the product, and this costs a factor `1/2`.
 - **Proposition 1** (1.8): the density of the combinations of Dirac deltas is not enough; the plans are averaged.
-- **The estimate (20)** (1.9) is false when `L → 0`; it is used for `L ≥ λ₁`.
+- **The estimate (20)** (1.9) is false when `L → 0`; it is true for `L ≥ λ₁`, which is enough.
 - **The remark after Proposition 5** (1.11): the constant in (1) cannot be greater than `1/2`.
 
 A corrected version of the paper, which includes the corrigendum, is [`fixed/vaserstein_uncertainty_fixed.pdf`](fixed/vaserstein_uncertainty_fixed.pdf).
 
 ## Status
 
-- No `sorry`. The main theorems use only the axioms `propext`, `Classical.choice` and `Quot.sound`. The only hypothesis from the literature is `SoggeKernelEstimate`, in Theorem 3 and in the bound for the nodal sets.
+- No `sorry`. The main theorems use only the axioms `propext`, `Classical.choice` and `Quot.sound`. There is no hypothesis from the literature.
 - 14 files, about 5300 lines; no warnings, and no linter is switched off.
-- The [comparator](https://github.com/leanprover/comparator) accepts the 27 theorems of [`comparator/config.json`](comparator/config.json) against the self-contained file `VasersteinUncertaintyChallenge.lean`, which imports only Mathlib. See [`comparator/README.md`](comparator/README.md).
+- The [comparator](https://github.com/leanprover/comparator) accepts the 28 theorems of [`comparator/config.json`](comparator/config.json) against the self-contained file `VasersteinUncertaintyChallenge.lean`, which imports only Mathlib. See [`comparator/README.md`](comparator/README.md).
 - Quality pass with the filters of Tau Ceti: [`blueprint/QUALITY_PASS.md`](blueprint/QUALITY_PASS.md).
 
 ## Building
@@ -76,7 +77,8 @@ lake build VasersteinUncertainty
 
 | Path | Content |
 |---|---|
-| `VasersteinUncertainty/` | the formalization: `Defs`, `ManifoldDefs` (definitions, only with Mathlib), `ManifoldBasic` (they agree with the ones of Tau Ceti); transport: `Transport`, `Duality`, `SignedPlans`; proof of Theorems 1 and 2: `BoxIsoperimetric`, `Atlas`, `Selection`, `LowerBounds`, `UnitCube`, `Manifold`; Theorem 3: `Eigenfunctions`; Proposition 5: `Example` |
+| `VasersteinUncertainty/` | the formalization: `Defs`, `ManifoldDefs` (definitions, only with Mathlib), `ManifoldBasic` (they agree with the ones of Tau Ceti); transport: `Transport`, `Duality`, `SignedPlans`; proof of Theorems 1 and 2: `BoxIsoperimetric`, `Atlas`, `Selection`, `LowerBounds`, `UnitCube`, `Manifold`; Theorem 3: `Eigenbasis`, `KernelEstimate`, `Eigenfunctions`; Proposition 5: `Example` |
+| `BeurlingLandau/` | copied from MR2956935, for the estimate (20), see [`VENDORED.md`](VENDORED.md) |
 | `VasersteinUncertaintyChallenge.lean`, `VasersteinUncertaintySolution.lean`, `comparator/` | self-contained statements of the main results and the comparator check |
 | `blueprint/` | one detailed proof document per module, guides, quality pass |
 | `reviews/` | independent reviews of the statements and proofs before the implementation, and of the final version |

@@ -31,6 +31,8 @@ namespace Pointwise
 end Pointwise
 namespace Set
 end Set
+namespace TauCeti
+end TauCeti
 namespace Topology
 end Topology
 
@@ -336,24 +338,6 @@ structure IsCutoff (a : ℝ → ℝ) : Prop where
 `lam_i → ∞`, see `IsLaplaceEigenbasis.finite_setOf_lt`. -/
 def bernsteinKernel {M : Type*} (a : ℝ → ℝ) (φ : ℕ → M → ℝ) (lam : ℕ → ℝ) (L : ℝ) (x y : M) : ℝ :=
   ∑ᶠ (i : ℕ) (_ : lam i < L), a (lam i / L) * φ i x * φ i y
-
-variable (d : ℕ) {M : Type*} [MetricSpace M] [ChartedSpace (EuclideanSpace ℝ (Fin d)) M]
-  [IsManifold (𝓡 d) ∞ M]
-  [RiemannianBundle (fun x : M ↦ TangentSpace (𝓡 d) x)]
-  [IsContMDiffRiemannianBundle (𝓡 d) ∞ (EuclideanSpace ℝ (Fin d))
-    (fun x : M ↦ TangentSpace (𝓡 d) x)]
-
-/-- **The estimate (20)**, as the paper quotes it from C. D. Sogge, *On the convergence of Riesz
-means on compact manifolds*, Ann. of Math. 126 (1987), Lemma 2.1: for every `N` there is `C_N`
-such that `|B_L(x, y)| ≤ C_N L^{d/2} / (1 + √L d(x, y))^N` for all `x, y ∈ M`. The constant depends
-on `M`, on the cut-off and on `N`, not on the basis. The estimate cannot hold as `L → 0`, where
-`B_L` is a positive constant; it is stated for `L ≥ lam₁`, which is enough. This is a hypothesis of
-Theorem 3; it is the only result that is quoted and not proved. It is used for one cut-off function
-and `N = d + 2`. -/
-def SoggeKernelEstimate [MeasurableSpace M] (V : Measure M) : Prop :=
-  ∀ a : ℝ → ℝ, IsCutoff a → ∀ N : ℕ, ∃ C : ℝ, ∀ (φ : ℕ → M → ℝ) (lam : ℕ → ℝ),
-    IsLaplaceEigenbasis d V φ lam → ∀ L : ℝ, lam 1 ≤ L → ∀ x y : M,
-      |bernsteinKernel a φ lam L x y| ≤ C * L ^ ((d : ℝ) / 2) / (1 + √L * dist x y) ^ N
 
 end Kernel
 
@@ -724,7 +708,7 @@ end
 end
 
 run_cmd do
-  let source := `VasersteinUncertainty.Eigenfunctions
+  let source := `VasersteinUncertainty.Eigenbasis
   Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
   modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
 
@@ -759,6 +743,72 @@ theorem exists_isLaplaceEigenbasis (hd : 0 < d) [Nonempty M] {V : Measure M}
     ∃ (φ : ℕ → M → ℝ) (lam : ℕ → ℝ), IsLaplaceEigenbasis d V φ lam := by
   sorry
 
+end VasersteinUncertainty
+
+end
+
+end
+
+run_cmd do
+  let source := `VasersteinUncertainty.KernelEstimate
+  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
+  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
+
+section
+
+public section
+
+open MeasureTheory Set Bundle Filter TauCeti
+
+open scoped ENNReal Manifold ContDiff Topology
+
+namespace VasersteinUncertainty
+
+variable {d : ℕ} {M : Type*} [MetricSpace M] [CompactSpace M] [MeasurableSpace M] [BorelSpace M]
+  [ChartedSpace (EuclideanSpace ℝ (Fin d)) M] [IsManifold (𝓡 d) ∞ M]
+  [RiemannianBundle (fun x : M ↦ TangentSpace (𝓡 d) x)]
+  [IsContMDiffRiemannianBundle (𝓡 d) ∞ (EuclideanSpace ℝ (Fin d))
+    (fun x : M ↦ TangentSpace (𝓡 d) x)]
+
+/-- **The estimate (20)**: for every cut-off function `a` and every `N` there is `C_N` such that
+`|B_L(x, y)| ≤ C_N L^{d/2} / (1 + √L d(x, y))^N` for all `x, y ∈ M`. The constant depends on `M`,
+on `a` and on `N`, not on the basis. The estimate cannot hold as `L → 0`, where `B_L` is a positive
+constant; it holds for `L ≥ lam₁`. -/
+theorem exists_abs_bernsteinKernel_le [IsRiemannianManifold (𝓡 d) M] {V : Measure M}
+    (hV : IsRiemannianVolume d V) {a : ℝ → ℝ} (ha : IsCutoff a) (N : ℕ) :
+    ∃ C : ℝ, ∀ (φ : ℕ → M → ℝ) (lam : ℕ → ℝ), IsLaplaceEigenbasis d V φ lam →
+      ∀ L : ℝ, lam 1 ≤ L → ∀ x y : M,
+        |bernsteinKernel a φ lam L x y| ≤ C * L ^ ((d : ℝ) / 2) / (1 + √L * dist x y) ^ N := by
+  sorry
+
+end VasersteinUncertainty
+
+end
+
+end
+
+run_cmd do
+  let source := `VasersteinUncertainty.Eigenfunctions
+  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
+  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
+
+section
+
+public section
+
+open MeasureTheory Set Bundle Filter
+
+open scoped ENNReal NNReal Manifold ContDiff Topology
+
+namespace VasersteinUncertainty
+
+variable {d : ℕ} {M : Type*} [MetricSpace M] [CompactSpace M] [MeasurableSpace M] [BorelSpace M]
+  [ChartedSpace (EuclideanSpace ℝ (Fin d)) M] [IsManifold (𝓡 d) ∞ M]
+  [RiemannianBundle (fun x : M ↦ TangentSpace (𝓡 d) x)]
+  [IsContMDiffRiemannianBundle (𝓡 d) ∞ (EuclideanSpace ℝ (Fin d))
+    (fun x : M ↦ TangentSpace (𝓡 d) x)]
+  [IsRiemannianManifold (𝓡 d) M]
+
 /-- The estimate (21): `∫ L^{d/2} / (1 + √L d(x, y))^{N-1} dV(y) ≤ C` for `N = d + 2`, uniformly in
 `L > 0` and `x`. -/
 theorem exists_lintegral_kernel_le (hd : 0 < d) {V : Measure M} (hV : IsRiemannianVolume d V) :
@@ -769,10 +819,8 @@ theorem exists_lintegral_kernel_le (hd : 0 < d) {V : Measure M} (hV : IsRiemanni
 /-- **Theorem 3.** Let `φ₀, φ₁, …` be an orthonormal basis of `L²(M)` of eigenfunctions,
 `-Δφ_i = lam_i φ_i`, `0 = lam₀ < lam₁ ≤ ⋯`, and let `f = ∑_{lam_k ≥ L} a_k φ_k ∈ L²(M)`, `L > 0`.
 Then `W₁(f⁺, f⁻) ≤ (C / √L) ‖f‖₁`, where `C` depends only on `M`. The convergence of
-the series in `L²` includes that `f ∈ L²(M)`. The hypothesis
-`SoggeKernelEstimate` is the estimate (20), quoted from Sogge. -/
-theorem theorem3 (hd : 0 < d) {V : Measure M} (hV : IsRiemannianVolume d V)
-    (hS : SoggeKernelEstimate d V) :
+the series in `L²` includes that `f ∈ L²(M)`. -/
+theorem theorem3 (hd : 0 < d) {V : Measure M} (hV : IsRiemannianVolume d V) :
     ∃ C : ℝ, 0 < C ∧ ∀ (φ : ℕ → M → ℝ) (lam : ℕ → ℝ), IsLaplaceEigenbasis d V φ lam →
       ∀ L : ℝ, 0 < L → ∀ (f : M → ℝ) (a : ℕ → ℝ), (∀ k, lam k < L → a k = 0) →
       Tendsto (fun n ↦ eLpNorm (fun x ↦ f x - ∑ k ∈ Finset.range n, a k * φ k x) 2 V) atTop
@@ -783,8 +831,7 @@ theorem theorem3 (hd : 0 < d) {V : Measure M} (hV : IsRiemannianVolume d V)
 
 /-- **The consequence of Theorems 2 and 3**: if `-Δφ = L φ` with `L > 0`, then
 `H^{d-1}(Z(φ)) ≥ c √L (‖φ‖₁ / ‖φ‖_∞)^{2 - 1/d}`. -/
-theorem hausdorffMeasure_zeroSet_ge (hd : 0 < d) {V : Measure M} (hV : IsRiemannianVolume d V)
-    (hS : SoggeKernelEstimate d V) :
+theorem hausdorffMeasure_zeroSet_ge (hd : 0 < d) {V : Measure M} (hV : IsRiemannianVolume d V) :
     ∃ c : ℝ, 0 < c ∧ ∀ (L : ℝ) (φ : C(M, ℝ)), 0 < L → IsLaplaceEigenfunction d φ L →
       ENNReal.ofReal (c * √L * ((∫ x, |φ x| ∂V) / ‖φ‖) ^ (2 - 1 / d : ℝ)) ≤
         μHE[d - 1] (zeroSet φ) := by
