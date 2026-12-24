@@ -31,8 +31,8 @@ theorem IsCoupling.swap {ρ : Measure (X × X)} {μ ν : Measure X} (h : IsCoupl
   sorry
 
 /-- The distance is symmetric. -/
-theorem vaserstein_comm [PseudoEMetricSpace X] [OpensMeasurableSpace X]
-    [SecondCountableTopology X] (μ ν : Measure X) : vaserstein μ ν = vaserstein ν μ := by
+theorem vaserstein_comm [PseudoEMetricSpace X] (μ ν : Measure X) :
+    vaserstein μ ν = vaserstein ν μ := by
   sorry
 
 /-- The distance is homogeneous. With `c = 2/‖f‖₁` this is the remark on measures that are not
@@ -59,6 +59,19 @@ theorem isFiniteMeasure_posMeasure {V : Measure X} {f : X → ℝ} (hf : Integra
 /-- `f⁻ dV` is a finite measure. -/
 theorem isFiniteMeasure_negMeasure {V : Measure X} {f : X → ℝ} (hf : Integrable f V) :
     IsFiniteMeasure (negMeasure V f) := by
+  sorry
+
+/-- The marginals of a difference `P - N` of two positive measures. -/
+theorem isSignedCoupling_sub {P N : Measure (X × X)} [IsFiniteMeasure P] [IsFiniteMeasure N]
+    {μ ν : Measure X} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    (h₁ : P.map Prod.fst = μ + N.map Prod.fst) (h₂ : P.map Prod.snd = ν + N.map Prod.snd) :
+    IsSignedCoupling (P.toSignedMeasure - N.toSignedMeasure) μ ν := by
+  sorry
+
+/-- The total variation of a difference `P - N` of two positive measures is at most `P + N`. -/
+theorem totalVariation_toSignedMeasure_sub_le {Y : Type*} [MeasurableSpace Y] (P N : Measure Y)
+    [IsFiniteMeasure P] [IsFiniteMeasure N] :
+    (P.toSignedMeasure - N.toSignedMeasure).totalVariation ≤ P + N := by
   sorry
 
 /-- The integral against `f⁺ dV - f⁻ dV`. -/

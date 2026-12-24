@@ -45,7 +45,7 @@ corrigendum is an identity, and both volumes are positive. -/
     (posVol V f S = K * negVol V f S ∨ negVol V f S = K * posVol V f S)
 
 /-- The volumes `V_f^±` of the cube with centre `x` are continuous functions of the side. -/
-theorem continuousOn_posVol_cube [Finite κ] (A : BoxAtlas d M V κ) (hd : 0 < d) (k : κ)
+theorem continuousOn_posVol_cube [Finite κ] (A : BoxAtlas d M V κ) (k : κ)
     {x : Fin d → ℝ} (hx : x ∈ unitBox d) {f : M → ℝ} (hf : Continuous f) :
     ContinuousOn (fun l ↦ posVol V f (A.cube k x l)) (Ioc 0 2) := by
   sorry
@@ -53,9 +53,8 @@ theorem continuousOn_posVol_cube [Finite κ] (A : BoxAtlas d M V κ) (hd : 0 < d
 /-- **The stopping time.** If `f(ψ_k(x)) ≠ 0`, there is a side `0 < l ≤ 2` such that the cube with
 centre `x` is unbalanced or in the limit case, and it is in the limit case unless it is the
 whole box. -/
-theorem exists_side [Finite κ] (A : BoxAtlas d M V κ) (hd : 0 < d) (k : κ) {x : Fin d → ℝ}
-    (hx : x ∈ unitBox d) {f : M → ℝ} (hf : Continuous f) (hfx : f (A.ψ k x) ≠ 0) {K : ℝ}
-    (hK : 1 ≤ K) :
+theorem exists_side [Finite κ] (A : BoxAtlas d M V κ) (k : κ) {x : Fin d → ℝ}
+    (hx : x ∈ unitBox d) {f : M → ℝ} (hf : Continuous f) (hfx : f (A.ψ k x) ≠ 0) (K : ℝ) :
     ∃ l : ℝ, 0 < l ∧ l ≤ 2 ∧ IsUnbalanced V K f (A.cube k x l) ∧
       (l = 2 ∨ IsThreshold V K f (A.cube k x l)) := by
   sorry
@@ -78,8 +77,8 @@ theorem exists_side [Finite κ] (A : BoxAtlas d M V κ) (hd : 0 < d) (k : κ) {x
 family of cubes `Q_x`, with centres `x ∈ s` in one of the boxes and sides `0 < l(x) ≤ 2`, that are
 pairwise disjoint, full, unbalanced, in the limit case unless they are the whole box, and
 `∑_x ∫_{Q_x} |f| ≥ (9/10) ‖f‖₁ / (#κ · 5^d)`. -/
-theorem exists_selection [CompactSpace M] [Finite κ] (A : BoxAtlas d M V κ) (hd : 0 < d)
-    (f : C(M, ℝ)) (hf : 0 < ∫ y, |f y| ∂V) :
+theorem exists_selection [CompactSpace M] [Finite κ] (A : BoxAtlas d M V κ) (f : C(M, ℝ))
+    (hf : 0 < ∫ y, |f y| ∂V) :
     ∃ (k : κ) (s : Set (Fin d → ℝ)) (l : (Fin d → ℝ) → ℝ), s.Countable ∧ s ⊆ unitBox d ∧
       (∀ x ∈ s, 0 < l x ∧ l x ≤ 2) ∧
       (s.PairwiseDisjoint fun x ↦ closedBall x (l x / 2)) ∧

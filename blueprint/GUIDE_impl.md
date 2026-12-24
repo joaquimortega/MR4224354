@@ -3,7 +3,7 @@ Replace the `sorry`s of your files by proofs, following `blueprint/Mxx_*.md`. St
 (`python3 scripts/check_statements.py scaffold-reviewed .` must report no change). You may add helper lemmas (private, or with a docstring) and
 split files. If a frozen statement is false, unprovable or has an unused hypothesis, stop on it and report precisely; never weaken it.
 No sorry left in what you report as done, no axiom, admit, native_decide, `maxHeartbeats` above 800000, no linter suppression
-(`set_option linter…`, `have _ := h`, `_h`): fix the code. Search Mathlib and `.lake/packages/TauCeti` first; finished sibling projects (`../MR2993031` for weak products, `../MR3240999` for circle means, `../MR2811605` for primes, `../MR2754834` for singular numbers; Apache-2.0) may be read and copied with a provenance line.
+(`set_option linter…`, `have _ := h`, `_h`): fix the code. Search Mathlib and `.lake/packages/TauCeti` first; finished sibling projects (`../MR*`; Apache-2.0) may be read and copied with a provenance line.
 Record deviations in "Implementation notes" at the end of the module document; mistakes of the *paper* there too, tagged NOTEBOOK.
 Mechanics: work only in your own worktree and branch; build single modules with `scripts/lbuild VasersteinUncertainty.Dir.Name` (memory-capped,
 waits for a free slot; never plain `lake`, never `lake update/clean/cache`); never modify `.lake/packages`, the shared store, `Defs.lean` or sibling

@@ -45,7 +45,7 @@ theorem IsLaplaceEigenfunction.exists_eq_const {φ : M → ℝ} (h : IsLaplaceEi
 
 /-- Only finitely many eigenvalues are below `L`, so the sum in the definition of `B_L` is
 finite. -/
-theorem IsLaplaceEigenbasis.finite_setOf_lt (hd : 0 < d) {V : Measure M}
+theorem IsLaplaceEigenbasis.finite_setOf_lt {V : Measure M}
     (hV : IsRiemannianVolume d V) {φ : ℕ → M → ℝ} {lam : ℕ → ℝ} (h : IsLaplaceEigenbasis d V φ lam)
     (L : ℝ) : {i | lam i < L}.Finite := by
   sorry
@@ -57,7 +57,7 @@ theorem exists_isLaplaceEigenbasis (hd : 0 < d) [Nonempty M] {V : Measure M}
   sorry
 
 /-- The marginal of `B_L(x, y) dV(y)`: `∫ B_L(x, y) dV(y) = 1` if `L > 0`. -/
-theorem integral_bernsteinKernel (hd : 0 < d) {V : Measure M} (hV : IsRiemannianVolume d V)
+theorem integral_bernsteinKernel {V : Measure M} (hV : IsRiemannianVolume d V)
     {φ : ℕ → M → ℝ} {lam : ℕ → ℝ} (h : IsLaplaceEigenbasis d V φ lam) {a : ℝ → ℝ} (ha : IsCutoff a)
     {L : ℝ} (hL : 0 < L) (x : M) : ∫ y, bernsteinKernel a φ lam L x y ∂V = 1 := by
   sorry

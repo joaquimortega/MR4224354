@@ -46,7 +46,7 @@ theorem preconnectedSpace_of_isRiemannianManifold : PreconnectedSpace M := by
 
 /-- Every point has a chart from the unit box as in the definition of `BoxAtlas`, and the point is
 in the interior of its image. -/
-theorem exists_box_chart {V : Measure M} (hV : IsRiemannianVolume d V) (p : M) :
+theorem exists_box_chart (hd : 0 < d) {V : Measure M} (hV : IsRiemannianVolume d V) (p : M) :
     ∃ (ψ : (Fin d → ℝ) → M) (C : ℝ≥0), 0 < C ∧ LipschitzOnWith C ψ (unitBox d) ∧
       (∀ u ∈ unitBox d, ∀ v ∈ unitBox d, dist u v ≤ C * dist (ψ u) (ψ v)) ∧
       (∀ u ∈ unitBox d, ∀ r : ℝ, Metric.closedBall u r ⊆ unitBox d →
