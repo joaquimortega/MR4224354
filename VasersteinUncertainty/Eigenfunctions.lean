@@ -72,7 +72,7 @@ theorem IsLaplaceEigenfunction.exists_eq_const {φ : M → ℝ} (h : IsLaplaceEi
   borelize M
   have hu : ContMDiff (𝓡 d) 𝓘(ℝ) 2 φ := h.contMDiff.of_le (by simp)
   have hΔ : ∀ x, TauCeti.Manifold.laplaceBeltrami (𝓡 d) φ x = 0 := fun x ↦ by
-    simpa [laplacian] using h.neg_laplaceBeltrami x
+    simpa [laplacian_eq_laplaceBeltrami] using h.neg_laplaceBeltrami x
   have hcont : Continuous fun y ↦ ‖TauCeti.Manifold.mgradient (𝓡 d) φ y‖ ^ 2 :=
     TauCeti.Manifold.continuous_norm_sq_mgradient (hu.of_le one_le_two)
   have hint := TauCeti.Manifold.integral_mul_laplaceBeltrami (hu.of_le one_le_two)
@@ -104,7 +104,7 @@ theorem IsLaplaceEigenbasis.finite_setOf_lt {V : Measure M}
     have := (h.eigenfunction i).neg_laplaceBeltrami x
     rw [TauCeti.smoothLaplaceBeltrami_apply]
     change TauCeti.Manifold.laplaceBeltrami (𝓡 d) (φ i) x = -lam i * φ i x
-    rw [laplacian] at this
+    rw [laplacian_eq_laplaceBeltrami] at this
     linarith
   have hon : Orthonormal ℝ (TauCeti.Manifold.SobolevH1.toLp ∘
       fun i ↦ TauCeti.Manifold.SobolevH1.ofSmooth (u i)) := by
@@ -156,7 +156,7 @@ theorem exists_isLaplaceEigenbasis (hd : 0 < d) [Nonempty M] {V : Measure M}
     refine ⟨(u x).contMDiff, fun y ↦ ?_⟩
     have := DFunLike.congr_fun (hΔ x) y
     rw [TauCeti.smoothLaplaceBeltrami_apply] at this
-    rw [laplacian, this]
+    rw [laplacian_eq_laplaceBeltrami, this]
     change -(-μ x * u x y) = μ x * u x y
     ring
   have hae : ∀ x : s, (x : Lp ℝ 2 V) =ᵐ[V] u x := fun x ↦ by
@@ -197,7 +197,7 @@ theorem exists_isLaplaceEigenbasis (hd : 0 < d) [Nonempty M] {V : Measure M}
         (fun y ↦ ?_) (fun y ↦ ?_) (hne x).symm
       · rw [TauCeti.Manifold.laplaceBeltrami_const]; ring
       · have := (heig x).neg_laplaceBeltrami y
-        rw [laplacian] at this
+        rw [laplacian_eq_laplaceBeltrami] at this
         linarith
     have : (ae V).NeBot := ae_neBot.mpr (NeZero.ne V)
     obtain ⟨_, hy⟩ := h1.exists
@@ -637,7 +637,7 @@ theorem hausdorffMeasure_zeroSet_ge (hd : 0 < d) {V : Measure M} (hV : IsRiemann
   have heq : ∀ (χ : M → ℝ) (μ : ℝ), IsLaplaceEigenfunction d χ μ →
       ∀ x, TauCeti.Manifold.laplaceBeltrami (𝓡 d) χ x = -μ * χ x := fun χ μ hχ x ↦ by
     have := hχ.neg_laplaceBeltrami x
-    rw [laplacian] at this
+    rw [laplacian_eq_laplaceBeltrami] at this
     linarith
   have horth : ∀ i, lam i ≠ L → ∫ x, φ x * ψ i x ∂V = 0 := fun i hi ↦ by
     have hVr := hV.eq_riemannianVolume

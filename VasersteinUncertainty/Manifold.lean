@@ -6,7 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import VasersteinUncertainty.LowerBounds
-public import VasersteinUncertainty.ManifoldDefs
+public import VasersteinUncertainty.ManifoldBasic
 public import TauCeti.Geometry.Manifold.Riemannian.Distance
 public import TauCeti.Geometry.Manifold.Riemannian.MetricBridge
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Support

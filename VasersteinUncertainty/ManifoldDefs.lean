@@ -6,7 +6,6 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import VasersteinUncertainty.Defs
-public import TauCeti.Geometry.Manifold.Riemannian.Laplacian
 
 /-!
 # Definitions on Riemannian manifolds
@@ -14,6 +13,9 @@ public import TauCeti.Geometry.Manifold.Riemannian.Laplacian
 The volume, the eigenfunctions of the Laplacian and the kernel `B_L` of Theorems 2 and 3. The
 manifold `M` has dimension `d` and no boundary; its tangent spaces carry a smooth Riemannian
 metric, and the distance of `M` is the one induced by the metric (`IsRiemannianManifold`).
+
+The definitions use only Mathlib. The volume and the Laplacian are the ones of Tau Ceti, see
+`isRiemannianVolume_riemannianVolume` and `laplacian_eq_laplaceBeltrami`.
 -/
 
 @[expose] public noncomputable section
@@ -56,15 +58,18 @@ instance isContMDiffRiemannianBundle_one :
       (fun x : M ↦ TangentSpace (𝓡 d) x) :=
   IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
 
-/-- A smooth metric is continuous. -/
-instance isContinuousRiemannianBundle_of_smooth :
-    IsContinuousRiemannianBundle (EuclideanSpace ℝ (Fin d))
-      (fun x : M ↦ TangentSpace (𝓡 d) x) :=
-  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓡 d) (n := ∞)
+/-- The gradient of `φ` at `x`: the tangent vector that represents the differential of `φ`. -/
+def gradient (φ : M → ℝ) (x : M) : TangentSpace (𝓡 d) x :=
+  let _ : FiniteDimensional ℝ (TangentSpace (𝓡 d) x) :=
+    VectorBundle.finiteDimensional ℝ (EuclideanSpace ℝ (Fin d)) (TangentSpace (𝓡 d)) x
+  let _ := FiniteDimensional.completeSpace ℝ (TangentSpace (𝓡 d) x)
+  (InnerProductSpace.toDual ℝ (TangentSpace (𝓡 d) x)).symm (mvfderiv (𝓡 d) φ x)
 
-/-- The Laplace–Beltrami operator `Δ = div grad` of the smooth manifold `M`. -/
+/-- The Laplace–Beltrami operator `Δ = div grad` of the smooth manifold `M`. The divergence of a
+vector field is the trace of its Levi-Civita covariant derivative. -/
 def laplacian (φ : M → ℝ) (x : M) : ℝ :=
-  TauCeti.Manifold.laplaceBeltrami (𝓡 d) φ x
+  LinearMap.trace ℝ (TangentSpace (𝓡 d) x)
+    (CovariantDerivative.leviCivitaConnection (𝓡 d) M (gradient d φ) x).toLinearMap
 
 /-- A smooth function `φ` with `-Δφ = lam φ`. -/
 structure IsLaplaceEigenfunction (φ : M → ℝ) (lam : ℝ) : Prop where

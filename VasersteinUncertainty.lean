@@ -13,6 +13,7 @@ public import VasersteinUncertainty.Eigenfunctions
 public import VasersteinUncertainty.Example
 public import VasersteinUncertainty.LowerBounds
 public import VasersteinUncertainty.Manifold
+public import VasersteinUncertainty.ManifoldBasic
 public import VasersteinUncertainty.ManifoldDefs
 public import VasersteinUncertainty.Selection
 public import VasersteinUncertainty.SignedPlans

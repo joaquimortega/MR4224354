@@ -17,22 +17,18 @@ namespace ContDiff
 end ContDiff
 namespace ENNReal
 end ENNReal
-namespace FiberBundle
-end FiberBundle
 namespace Filter
 end Filter
 namespace Manifold
 end Manifold
-namespace Matrix
-end Matrix
 namespace MeasureTheory
 end MeasureTheory
 namespace Metric
 end Metric
 namespace NNReal
 end NNReal
-namespace Riemannian.Tensor
-end Riemannian.Tensor
+namespace Pointwise
+end Pointwise
 namespace Set
 end Set
 namespace Topology
@@ -236,164 +232,6 @@ end
 end
 
 run_cmd do
-  let source := `TauCeti.Geometry.Manifold.IsManifold.Basic
-  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
-  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
-
-section
-
-public section
-
-open scoped ContDiff
-
-section Regularity
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-
-/-- A `C^2` manifold is a `C^1` manifold. -/
-instance IsManifold.one_of_two [IsManifold I 2 M] : IsManifold I 1 M :=
-  .of_le (n := 2) one_le_two
-
-end Regularity
-
-namespace TauCeti
-
-end TauCeti
-
-end
-
-end
-
-run_cmd do
-  let source := `TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Riesz
-  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
-  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
-
-section
-
-noncomputable section
-
-public section
-
-open Bundle FiberBundle Manifold Set
-
-open scoped ContDiff Manifold Matrix Topology
-
-namespace Riemannian
-
-namespace Tensor
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
-  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-
-/-- The fibrewise Fréchet–Riesz equivalence of a tangent fibre: it sends a continuous linear
-functional to the vector representing it for the inner product supplied by the canonical
-Riemannian bundle instance. This packages `InnerProductSpace.toDual` together with the
-finite-dimensionality and completeness of the fibre, neither of which is available to instance
-search on `TangentSpace I x`. -/
-def rieszDual (x : M) : (TangentSpace I x →L[ℝ] ℝ) ≃ₗᵢ[ℝ] TangentSpace I x := by
-  let _ : FiniteDimensional ℝ (TangentSpace I x) :=
-    VectorBundle.finiteDimensional ℝ E (TangentSpace I) x
-  let _ := FiniteDimensional.completeSpace ℝ (TangentSpace I x)
-  exact (InnerProductSpace.toDual ℝ (TangentSpace I x)).symm
-
-end Tensor
-
-end Riemannian
-
-end
-
-end
-
-end
-
-run_cmd do
-  let source := `TauCeti.Geometry.Manifold.Riemannian.Gradient.Basic
-  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
-  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
-
-section
-
-public section
-
-open Bundle Filter Set Topology
-
-open scoped ContDiff Manifold
-
-namespace TauCeti.Manifold
-
-open Riemannian.Tensor
-
-variable
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
-  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-
-variable (I) in
-/-- The **gradient** of a function `f : M → ℝ` at `x` for the Riemannian metric: the tangent
-vector dual to the differential `df_x`, so that `⟪grad f x, v⟫ = df_x v`. -/
-noncomputable def mgradient (f : M → ℝ) (x : M) : TangentSpace I x :=
-  rieszDual x (mvfderiv I f x)
-
-end TauCeti.Manifold
-
-end
-
-end
-
-run_cmd do
-  let source := `TauCeti.Geometry.Manifold.Riemannian.Laplacian
-  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
-  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
-
-section
-
-noncomputable section
-
-public section
-
-open Bundle
-
-open scoped Manifold ContDiff
-
-namespace TauCeti.Manifold
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  {H : Type*} [TopologicalSpace H]
-
-/-- The Riemannian divergence of a vector field, defined as the trace of its
-Levi–Civita covariant derivative. -/
-noncomputable def divergence (I : ModelWithCorners ℝ E H) {M : Type*} [TopologicalSpace M]
-    [ChartedSpace H M] [IsManifold I 2 M]
-    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-    [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]
-    (X : (x : M) → TangentSpace I x) (x : M) : ℝ :=
-  LinearMap.trace ℝ (TangentSpace I x)
-    (CovariantDerivative.leviCivitaConnection I M X x).toLinearMap
-
-/-- The Laplace–Beltrami operator, with the sign convention `Δ = div ∘ grad`. -/
-noncomputable def laplaceBeltrami (I : ModelWithCorners ℝ E H) {M : Type*} [TopologicalSpace M]
-    [ChartedSpace H M] [IsManifold I 2 M]
-    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-    [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]
-    (f : M → ℝ) (x : M) : ℝ :=
-  divergence I (mgradient I f) x
-
-end TauCeti.Manifold
-
-end
-
-end
-
-end
-
-run_cmd do
   let source := `VasersteinUncertainty.ManifoldDefs
   Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
   modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
@@ -441,9 +279,18 @@ instance isContMDiffRiemannianBundle_one :
       (fun x : M ↦ TangentSpace (𝓡 d) x) :=
   IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
 
-/-- The Laplace–Beltrami operator `Δ = div grad` of the smooth manifold `M`. -/
+/-- The gradient of `φ` at `x`: the tangent vector that represents the differential of `φ`. -/
+def gradient (φ : M → ℝ) (x : M) : TangentSpace (𝓡 d) x :=
+  let _ : FiniteDimensional ℝ (TangentSpace (𝓡 d) x) :=
+    VectorBundle.finiteDimensional ℝ (EuclideanSpace ℝ (Fin d)) (TangentSpace (𝓡 d)) x
+  let _ := FiniteDimensional.completeSpace ℝ (TangentSpace (𝓡 d) x)
+  (InnerProductSpace.toDual ℝ (TangentSpace (𝓡 d) x)).symm (mvfderiv (𝓡 d) φ x)
+
+/-- The Laplace–Beltrami operator `Δ = div grad` of the smooth manifold `M`. The divergence of a
+vector field is the trace of its Levi-Civita covariant derivative. -/
 def laplacian (φ : M → ℝ) (x : M) : ℝ :=
-  TauCeti.Manifold.laplaceBeltrami (𝓡 d) φ x
+  LinearMap.trace ℝ (TangentSpace (𝓡 d) x)
+    (CovariantDerivative.leviCivitaConnection (𝓡 d) M (gradient d φ) x).toLinearMap
 
 /-- A smooth function `φ` with `-Δφ = lam φ`. -/
 structure IsLaplaceEigenfunction (φ : M → ℝ) (lam : ℝ) : Prop where
@@ -533,7 +380,13 @@ namespace VasersteinUncertainty
 
 /-- The unit cube is compact. -/
 instance compactSpace_unitCube (d : ℕ) : CompactSpace (unitCube d) := by
-  sorry
+  refine isCompact_iff_compactSpace.1 ?_
+  have h : unitCube d = (EuclideanSpace.equiv (Fin d) ℝ).symm '' Icc 0 1 := by
+    ext x
+    rw [ContinuousLinearEquiv.image_symm_eq_preimage]
+    simp [unitCube, Pi.le_def, forall_and]
+  rw [h]
+  exact isCompact_Icc.image (EuclideanSpace.equiv (Fin d) ℝ).symm.continuous
 
 end VasersteinUncertainty
 
@@ -567,7 +420,8 @@ to the level `ε²`, which it keeps until `1`; and `h_ε(1 - t) = -h_ε(t)`. -/
 
 /-- `h_ε` is continuous. -/
 theorem continuous_exampleProfile (ε : ℝ) : Continuous (exampleProfile ε) := by
-  sorry
+  unfold exampleProfile peakHeight
+  fun_prop
 
 /-- The function `f_ε(x) = h_ε(x_d)` on the unit cube. -/
 @[expose] def exampleFun (n : ℕ) (ε : ℝ) : C(unitCube (n + 1), ℝ) where
@@ -836,7 +690,7 @@ public section
 
 open MeasureTheory Set Bundle
 
-open scoped ENNReal NNReal Manifold ContDiff
+open scoped ENNReal NNReal Manifold ContDiff Pointwise
 
 namespace VasersteinUncertainty
 
