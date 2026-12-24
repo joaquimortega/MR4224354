@@ -11,7 +11,7 @@ One file per module; the Lean statements are in `VasersteinUncertainty/<Module>.
 | M06_Selection | `Selection` | [C] stopping time, Besicovitch, (2); Lemma 1 | M05 |
 | M07_LowerBounds | `LowerBounds` | Propositions 3, 4, end of the proof of Theorem 1 | M01, M06 |
 | M08_UnitCube | `UnitCube` | Theorem 1 | M07 |
-| M09_Manifold | `Manifold` | Theorem 2 | M07, `ManifoldDefs` |
+| M09_Manifold | `ManifoldBasic`, `Manifold` | Theorem 2 | M07, `ManifoldDefs` |
 | M10_Eigenfunctions | `Eigenfunctions` | Theorem 3, (19), (21), consequence for nodal sets | M02, M09 |
 | M11_Example | `Example` | Proposition 5 and the remark after it | M01, M08 |
 

@@ -143,7 +143,8 @@ fidelity:
     W₁ takes values in [0,∞] and is defined for all measures by couplings. Theorems 1 and 2 are proved together
     for spaces covered by finitely many bi-Lipschitz boxes (BoxAtlas). In Theorem 2 the manifold is connected,
     because its distance is finite. The Riemannian volume is characterized by dV = √det(g_ij) dy in the charts
-    (IsRiemannianVolume), and it is the one of Tau Ceti. H^{d-1} is the Hausdorff measure with the Euclidean
+    (IsRiemannianVolume), and the Laplacian is the trace of the Levi-Civita derivative of the gradient; both are
+    the ones of Tau Ceti (isRiemannianVolume_riemannianVolume, laplacian_eq_laplaceBeltrami). H^{d-1} is the Hausdorff measure with the Euclidean
     normalization. The estimate (20) is assumed only for L ≥ λ₁. The dyadic selection of the paper is
     replaced by the one of the corrigendum.
 
