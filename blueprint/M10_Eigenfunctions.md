@@ -28,3 +28,11 @@ theorem memLp_red {X : Type*} [MeasurableSpace X] {V : Measure X} {f : X → ℝ
 ```
   so `f ∈ L¹`. `f` is the limit in `L²` of `∑_{k<n}a_kφ_k`; for `lam_i < L`, `∫φ_i∑_{k<n}a_kφ_k = a_i = 0` for `n > i`; the scalar product is continuous (Hölder), so `∫fφ_i = 0`.
 * `hausdorffMeasure_zeroSet_ge`: `M = ∅` or `φ = 0`: the left side is `0`. Take a basis (`exists_isLaplaceEigenbasis`). `φ` is orthogonal to `φ_i` if `lam_i ≠ L` (`integral_mul_eq_zero_of_laplaceBeltrami_eq_neg_mul`). So `W₁(φ⁺,φ⁻) ≤ (C₃/√L)‖φ‖₁`; `∫φ = 0`. With Theorem 2: `C₂‖φ‖₁ ≤ (C₃/√L)‖φ‖₁H(Z)(‖φ‖_∞/‖φ‖₁)^{2-1/d}`; divide by `‖φ‖₁ > 0`. `c = C₂/C₃`.
+
+## Implementation notes
+
+* The signed plan is built for any integrable density `F` on `M × M` with marginals `f dV` and `0` (`transportCost_le_lintegral_of_marginals`, `map_withDensity_add_diagonal`); `F(x, y) = B_L(x, y) f(x)`.
+* (21): the layer cake computation is done for any measure whose balls satisfy `V(B(x, s)) ≤ C s^d` (`lintegral_inv_one_add_mul_dist_pow_le`).
+* `vaserstein_le_of_orthogonal`: the case `L ≥ lam₁` is `transportCost_le_of_lam_one_le`; `C₂₀` is replaced by `max C₂₀ 0`.
+* `theorem3`: the lemma `memLp_red` above is `memLp_of_tendsto_eLpNorm_sub`.
+* The Laplacian of the project is turned into the one of Tau Ceti with `laplacian_eq_laplaceBeltrami` (`IsLaplaceEigenfunction.laplaceBeltrami_eq`).

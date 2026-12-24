@@ -10,25 +10,25 @@ public import VasersteinUncertainty.ManifoldBasic
 public import TauCeti.Geometry.Manifold.Riemannian.Distance
 public import TauCeti.Geometry.Manifold.Riemannian.MetricBridge
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Support
-public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Volume
 public import TauCeti.MeasureTheory.Constructions.BorelSpace.Basic
 
 /-!
 # Theorem 2: compact Riemannian manifolds
 
-The distance of `M` has finite values, so `M` is connected. This assumption is not written in the
-paper, but Theorem 2 needs it.
+This file proves Theorem 2 of T. Carroll, X. Massaneda and J. Ortega-Cerdà, *An enhanced
+uncertainty principle for the Vaserstein distance* (`theorem2`).
 
-The box chart at `p` is `ψ = e⁻¹ ∘ boxMap (e p) r`, where `e` is the extended chart at `p`
-(`exists_box_chart`; its steps are the private lemmas before it). Finitely many such charts form a
-`BoxAtlas`, and Theorem 2 is the uncertainty principle in a space with a box atlas.
+The volume of the statement, `IsRiemannianVolume`, is the Riemannian volume of Tau Ceti
+(`IsRiemannianVolume.eq_riemannianVolume`). The box chart at `p` is `ψ = e⁻¹ ∘ boxMap (e p) r`,
+where `e` is the extended chart at `p` and `boxMap c r` is the affine map from the unit box onto
+the cube of centre `c` and half side `r` (`exists_box_chart`; its steps are the private lemmas
+before it). Finitely many such charts form a `BoxAtlas`, and Theorem 2 is the uncertainty
+principle in a space with a box atlas.
 
-## Implementation notes
-
-* SIMPLIFICATION: in the chain condition of `exists_boxAtlas`, a nonempty open set has positive
-  volume because `V` is the Riemannian volume, which is positive on open sets
-  (`IsRiemannianVolume.eq_riemannianVolume`); the argument of the blueprint with `volume_le` is not
-  needed.
+The paper does not assume that `M` is connected, but Theorem 2 needs it, see item 1.6 of
+`NOTEBOOK.md`; here it follows from the assumption that the Riemannian distance is finite
+(`preconnectedSpace_of_isRiemannianManifold`). The sketch of the proof in the paper has one more
+gap, see item 1.7 of `NOTEBOOK.md`; it is filled in the proof of the uncertainty principle.
 -/
 
 public section
@@ -140,14 +140,16 @@ private noncomputable def boxInv (c : EuclideanSpace ℝ (Fin d)) (r : ℝ)
 private lemma boxInv_boxMap (c : EuclideanSpace ℝ (Fin d)) {r : ℝ} (hr : r ≠ 0) (u : Fin d → ℝ) :
     boxInv c r (boxMap c r u) = u := by
   ext i
-  simp [boxInv, boxMap]
+  simp only [boxInv, boxMap, add_sub_cancel_left, WithLp.ofLp_smul, Pi.smul_apply, Pi.sub_apply,
+    Pi.add_apply, Pi.one_apply, smul_eq_mul]
   field_simp
   ring
 
 private lemma boxMap_boxInv (c : EuclideanSpace ℝ (Fin d)) {r : ℝ} (hr : r ≠ 0)
     (z : EuclideanSpace ℝ (Fin d)) : boxMap c r (boxInv c r z) = z := by
   ext i
-  simp [boxInv, boxMap]
+  simp only [boxInv, boxMap, PiLp.add_apply, PiLp.smul_apply, Pi.sub_apply,
+    Pi.smul_apply, Pi.add_apply, Pi.one_apply, PiLp.sub_apply, smul_eq_mul]
   field_simp
   ring
 
@@ -159,7 +161,8 @@ private lemma continuous_boxInv (c : EuclideanSpace ℝ (Fin d)) (r : ℝ) :
 private lemma boxMap_sub (c : EuclideanSpace ℝ (Fin d)) (r : ℝ) (u v : Fin d → ℝ) :
     boxMap c r u - boxMap c r v = (2 * r) • WithLp.toLp 2 (u - v) := by
   ext i
-  simp [boxMap]
+  simp only [boxMap, PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply,
+    Pi.sub_apply, Pi.smul_apply, Pi.one_apply, smul_eq_mul]
   ring
 
 private lemma norm_toLp_le (w : Fin d → ℝ) : ‖WithLp.toLp 2 w‖ ≤ √d * ‖w‖ := by
@@ -208,7 +211,9 @@ private lemma volume_image_boxMap (c : EuclideanSpace ℝ (Fin d)) {r : ℝ} (hr
     rw [mem_preimage, mem_preimage, mem_smul_set_iff_inv_smul_mem₀ (by positivity), mem_preimage]
     congr! 1
     ext i
-    simp [boxInv]
+    simp only [boxInv, WithLp.ofLp_sub, PiLp.smul_apply, PiLp.add_apply, PiLp.neg_apply,
+      PiLp.sub_apply, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, Pi.one_apply,
+      smul_eq_mul]
     field_simp
     ring
   rw [h, measure_preimage_add, Measure.addHaar_smul, finrank_euclideanSpace_fin,
@@ -317,6 +322,40 @@ private lemma exists_measure_image_bounds {V : Measure M} (hV : IsRiemannianVolu
   rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), inv_mul_cancel₀ (by positivity),
     ENNReal.ofReal_one, one_mul]
 
+omit [CompactSpace M] [MeasurableSpace M] [BorelSpace M] [IsManifold (𝓡 d) ∞ M]
+  [RiemannianBundle (fun x : M ↦ TangentSpace (𝓡 d) x)]
+  [IsContMDiffRiemannianBundle (𝓡 d) ∞ (EuclideanSpace ℝ (Fin d))
+    (fun x : M ↦ TangentSpace (𝓡 d) x)] [IsRiemannianManifold (𝓡 d) M] in
+/-- Step (c): a small cube of coordinates lies in the ball of step (b), and the inverse chart sends
+it into the ball of radius `ρ / 2`. -/
+private lemma exists_radius (hd : 0 < d) (p : M) {ρ R : ℝ} (hρ : 0 < ρ) (hR : 0 < R) {C : ℝ≥0}
+    (hC : LipschitzOnWith C (extChartAt (𝓡 d) p).symm
+      (Metric.closedBall (extChartAt (𝓡 d) p p) R)) :
+    ∃ r > 0, (∀ u ∈ unitBox d, boxMap (extChartAt (𝓡 d) p p) r u ∈
+        Metric.closedBall (extChartAt (𝓡 d) p p) R) ∧
+      ∀ u ∈ unitBox d,
+        dist ((extChartAt (𝓡 d) p).symm (boxMap (extChartAt (𝓡 d) p p) r u)) p < ρ / 2 := by
+  set e := extChartAt (𝓡 d) p
+  set c := e p
+  have hsd : 0 < √(d : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hd)
+  set δ := min R (ρ / (2 * (C + 1)))
+  have hδ0 : 0 < δ := lt_min hR (by positivity)
+  set r := δ / √d
+  have hr : 0 < r := div_pos hδ0 hsd
+  have hrd : r * √d = δ := div_mul_cancel₀ _ hsd.ne'
+  have hθ : ∀ u ∈ unitBox d, boxMap c r u ∈ Metric.closedBall c R := fun u hu ↦
+    Metric.mem_closedBall.2 <|
+      (dist_boxMap_center_le c hr.le hu).trans (hrd.le.trans (min_le_left _ _))
+  refine ⟨r, hr, hθ, fun u hu ↦ ?_⟩
+  have h1 := hC.dist_le_mul _ (hθ u hu) c (Metric.mem_closedBall_self hR.le)
+  rw [show e.symm c = p from e.left_inv (mem_extChartAt_source p)] at h1
+  refine h1.trans_lt ?_
+  have h2 : dist (boxMap c r u) c ≤ ρ / (2 * (C + 1)) :=
+    (dist_boxMap_center_le c hr.le hu).trans (hrd.le.trans (min_le_right _ _))
+  refine (mul_le_mul_of_nonneg_left h2 C.coe_nonneg).trans_lt ?_
+  rw [← mul_div_assoc, div_lt_div_iff₀ (by positivity) two_pos]
+  nlinarith
+
 /-- A box of side at most `1` fits in the unit box. -/
 private lemma radius_le_half (hd : 0 < d) {u : Fin d → ℝ} {r : ℝ} (hr : 0 ≤ r)
     (h : Metric.closedBall u r ⊆ unitBox d) : r ≤ 1 / 2 := by
@@ -419,26 +458,9 @@ theorem exists_box_chart (hd : 0 < d) {V : Measure M} (hV : IsRiemannianVolume d
   obtain ⟨R, hR, C₁, hRt, hC₁⟩ := exists_closedBall_lipschitzOnWith_symm (d := d) p
   set e := extChartAt (𝓡 d) p
   set c := e p
-  have hsd : 0 < √(d : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hd)
-  set δ := min R (ρ / (2 * (C₁ + 1)))
-  have hδ0 : 0 < δ := lt_min hR (by positivity)
-  set r := δ / √d
-  have hr : 0 < r := div_pos hδ0 hsd
-  have hrd : r * √d = δ := div_mul_cancel₀ _ hsd.ne'
-  have hθ : ∀ u ∈ unitBox d, boxMap c r u ∈ Metric.closedBall c R := fun u hu ↦
-    Metric.mem_closedBall.2 <|
-      (dist_boxMap_center_le c hr.le hu).trans (hrd.le.trans (min_le_left _ _))
+  obtain ⟨r, hr, hθ, hψp⟩ := exists_radius hd p hρ hR hC₁
   have hθt : ∀ u ∈ unitBox d, boxMap c r u ∈ e.target := fun u hu ↦ hRt (hθ u hu)
   set ψ := e.symm ∘ boxMap c r with hψdef
-  have hψp : ∀ u ∈ unitBox d, dist (e.symm (boxMap c r u)) p < ρ / 2 := fun u hu ↦ by
-    have h1 := hC₁.dist_le_mul _ (hθ u hu) c (Metric.mem_closedBall_self hR.le)
-    rw [show e.symm c = p from e.left_inv (mem_extChartAt_source p)] at h1
-    refine h1.trans_lt ?_
-    have h2 : dist (boxMap c r u) c ≤ ρ / (2 * (C₁ + 1)) :=
-      (dist_boxMap_center_le c hr.le hu).trans (hrd.le.trans (min_le_right _ _))
-    refine (mul_le_mul_of_nonneg_left h2 C₁.coe_nonneg).trans_lt ?_
-    rw [← mul_div_assoc, div_lt_div_iff₀ (by positivity) two_pos]
-    nlinarith
   have hψb : ∀ u ∈ unitBox d, ψ u ∈ Metric.ball p ρ := fun u hu ↦
     (hψp u hu).trans (by linarith)
   obtain ⟨a, ha, b, hb, hvol⟩ := exists_measure_image_bounds hV p hr hRt hθ

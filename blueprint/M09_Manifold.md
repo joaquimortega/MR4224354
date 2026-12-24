@@ -12,3 +12,9 @@
   (f) `ψ(interior B) = e.symm(θ(interior B))` is open (`isOpen_extChartAt_preimage'`) and contains `p = ψ(1/2,…,1/2)`.
 * `exists_boxAtlas`: `M` compact: finitely many `p_i` with `⋃interior ψ_i(B) = M`. `Λ = 1+∑C_i` (every condition is monotone in the constant). If `M = ∅`, `N = 0`. **chain**: `O_i = interior ψ_i(B)` open, not empty. Fix `j`; let `J` be the set of indices linked to `j`; `U = ⋃_{J}O_i`, `U' = ⋃_{J^c}O_i` are open and cover `M`. If `O_i∩O_{i'} ≠ ∅` then `V(ψ_i(B)∩ψ_{i'}(B)) > 0` (a nonempty open set has positive volume: its preimage by `ψ_i` contains a nonempty open part of `interior B`, `volume_le`), so `U∩U' = ∅`. `M` is connected and `U ≠ ∅`: `U' = ∅`, `J^c = ∅`.
 * `theorem2`: `uncertainty`. (Borel sets: `𝓡 d` has the usual topology.)
+
+## Implementation notes
+
+* `exists_boxAtlas`, chain condition: a nonempty open set has positive volume because `V` is the Riemannian volume, which is positive on open sets (`IsRiemannianVolume.eq_riemannianVolume`); the preimage by `ψ_i` and `volume_le` are not needed.
+* `exists_box_chart`: steps (a), (b), (c), (d), (e), (f) are the private lemmas `exists_ball_lipschitzOnWith_extChartAt`, `exists_closedBall_lipschitzOnWith_symm`, `exists_radius`, `le_dist_of_notMem_image`, `exists_measure_image_bounds` (with `exists_density_bounds`) and `mem_interior_image_box`.
+* The definitions on manifolds now use only Mathlib; `ManifoldBasic` compares the Laplacian with the one of Tau Ceti (`laplacian_eq_laplaceBeltrami`).
