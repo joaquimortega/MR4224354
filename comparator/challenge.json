@@ -13,5 +13,5 @@
   "VasersteinUncertainty.BoxAtlas.proposition3", "VasersteinUncertainty.BoxAtlas.proposition4",
   "VasersteinUncertainty.nonempty_boxAtlas_unitCube", "VasersteinUncertainty.exists_boxAtlas",
   "VasersteinUncertainty.exists_isLaplaceEigenbasis", "VasersteinUncertainty.IsLaplaceEigenbasis.finite_setOf_lt",
-  "VasersteinUncertainty.exists_lintegral_le"
+  "VasersteinUncertainty.exists_lintegral_kernel_le"
  ]}

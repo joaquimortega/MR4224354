@@ -117,12 +117,13 @@ variable (d : ℕ) {M : Type*} [MetricSpace M] [ChartedSpace (EuclideanSpace ℝ
   [IsContMDiffRiemannianBundle (𝓡 d) ∞ (EuclideanSpace ℝ (Fin d))
     (fun x : M ↦ TangentSpace (𝓡 d) x)]
 
-/-- **The estimate (20), quoted from C. D. Sogge**, *On the convergence of Riesz means on compact
-manifolds*, Ann. of Math. 126 (1987), Lemma 2.1: for every `N` there is `C_N` such that
-`|B_L(x, y)| ≤ C_N L^{d/2} / (1 + √L d(x, y))^N` for all `x, y ∈ M`. The constant depends on `M`,
-on the cut-off and on `N`, not on the basis. The estimate cannot hold as `L → 0`, where `B_L` is a
-positive constant; it is stated for `L ≥ lam₁`, which is enough. This is a hypothesis of
-Theorem 3; it is the only result that is quoted and not proved. -/
+/-- **The estimate (20)**, as the paper quotes it from C. D. Sogge, *On the convergence of Riesz
+means on compact manifolds*, Ann. of Math. 126 (1987), Lemma 2.1: for every `N` there is `C_N`
+such that `|B_L(x, y)| ≤ C_N L^{d/2} / (1 + √L d(x, y))^N` for all `x, y ∈ M`. The constant depends
+on `M`, on the cut-off and on `N`, not on the basis. The estimate cannot hold as `L → 0`, where
+`B_L` is a positive constant; it is stated for `L ≥ lam₁`, which is enough. This is a hypothesis of
+Theorem 3; it is the only result that is quoted and not proved. It is used for one cut-off function
+and `N = d + 2`. -/
 def SoggeKernelEstimate [MeasurableSpace M] (V : Measure M) : Prop :=
   ∀ a : ℝ → ℝ, IsCutoff a → ∀ N : ℕ, ∃ C : ℝ, ∀ (φ : ℕ → M → ℝ) (lam : ℕ → ℝ),
     IsLaplaceEigenbasis d V φ lam → ∀ L : ℝ, lam 1 ≤ L → ∀ x y : M,

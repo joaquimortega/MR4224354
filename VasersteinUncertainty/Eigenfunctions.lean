@@ -7,6 +7,12 @@ module
 
 public import VasersteinUncertainty.Manifold
 public import VasersteinUncertainty.Duality
+public import TauCeti.Geometry.Manifold.MFDeriv.Constancy
+public import TauCeti.Geometry.Manifold.Riemannian.DivergenceTheorem.Basic
+public import TauCeti.Geometry.Manifold.Riemannian.Sobolev.Eigenbasis
+public import TauCeti.Geometry.Manifold.Riemannian.Sobolev.Eigenspace
+public import TauCeti.MeasureTheory.Function.Lp.Indicator
+public import TauCeti.Order.Northcott.Enumeration
 
 /-!
 # Theorem 3: linear combinations of eigenfunctions
@@ -33,16 +39,38 @@ variable {d : ℕ} {M : Type*} [MetricSpace M] [CompactSpace M] [MeasurableSpace
     (fun x : M ↦ TangentSpace (𝓡 d) x)]
   [IsRiemannianManifold (𝓡 d) M]
 
+omit [IsRiemannianManifold (𝓡 d) M] in
 /-- The Riemannian volume of a compact manifold is finite. -/
 theorem IsRiemannianVolume.isFiniteMeasure {V : Measure M} (hV : IsRiemannianVolume d V) :
     IsFiniteMeasure V := by
   sorry
 
+omit [MeasurableSpace M] [BorelSpace M] in
 /-- An eigenfunction with eigenvalue `0` is constant. -/
 theorem IsLaplaceEigenfunction.exists_eq_const {φ : M → ℝ} (h : IsLaplaceEigenfunction d φ 0) :
     ∃ c : ℝ, ∀ x, φ x = c := by
-  sorry
+  have := preconnectedSpace_of_isRiemannianManifold d M
+  borelize M
+  have hu : ContMDiff (𝓡 d) 𝓘(ℝ) 2 φ := h.contMDiff.of_le (by simp)
+  have hΔ : ∀ x, TauCeti.Manifold.laplaceBeltrami (𝓡 d) φ x = 0 := fun x ↦ by
+    simpa [laplacian] using h.neg_laplaceBeltrami x
+  have hcont : Continuous fun y ↦ ‖TauCeti.Manifold.mgradient (𝓡 d) φ y‖ ^ 2 :=
+    TauCeti.Manifold.continuous_norm_sq_mgradient (hu.of_le one_le_two)
+  have hint := TauCeti.Manifold.integral_mul_laplaceBeltrami (hu.of_le one_le_two)
+    (HasCompactSupport.of_compactSpace φ) hu
+  simp only [hΔ, mul_zero, integral_zero, real_inner_self_eq_norm_sq, zero_eq_neg] at hint
+  have hae := (integral_eq_zero_iff_of_nonneg
+    (fun y ↦ sq_nonneg ‖TauCeti.Manifold.mgradient (𝓡 d) φ y‖)
+    (hcont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))).mp hint
+  have hzero := (hcont.ae_eq_iff_eq _ continuous_zero).mp hae
+  rcases isEmpty_or_nonempty M with hM | ⟨⟨x₀⟩⟩
+  · exact ⟨0, fun x ↦ hM.elim x⟩
+  refine ⟨φ x₀, fun x ↦ (hu.mdifferentiable (by norm_num)).apply_eq_of_mfderiv_eq_zero
+    (fun z ↦ ?_) x x₀⟩
+  exact TauCeti.mvfderiv_eq_zero_iff.mp (TauCeti.Manifold.mgradient_eq_zero_iff.mp
+    (norm_eq_zero.mp (sq_eq_zero_iff.mp (congrFun hzero z))))
 
+omit [IsRiemannianManifold (𝓡 d) M] in
 /-- Only finitely many eigenvalues are below `L`, so the sum in the definition of `B_L` is
 finite. -/
 theorem IsLaplaceEigenbasis.finite_setOf_lt {V : Measure M}
@@ -64,17 +92,17 @@ theorem integral_bernsteinKernel {V : Measure M} (hV : IsRiemannianVolume d V)
 
 /-- The estimate (21): `∫ L^{d/2} / (1 + √L d(x, y))^{N-1} dV(y) ≤ C` for `N = d + 2`, uniformly in
 `L > 0` and `x`. -/
-theorem exists_lintegral_le (hd : 0 < d) {V : Measure M} (hV : IsRiemannianVolume d V) :
+theorem exists_lintegral_kernel_le (hd : 0 < d) {V : Measure M} (hV : IsRiemannianVolume d V) :
     ∃ C : ℝ≥0, ∀ L : ℝ, 0 < L → ∀ x : M,
       ∫⁻ y, ENNReal.ofReal (L ^ ((d : ℝ) / 2) / (1 + √L * dist x y) ^ (d + 1)) ∂V ≤ C := by
   sorry
 
-/-- Theorem 3 for every `f ∈ L²` that is orthogonal to the eigenfunctions with eigenvalue
+/-- Theorem 3 for every `f ∈ L¹` that is orthogonal to the eigenfunctions with eigenvalue
 below `L`. -/
 theorem vaserstein_le_of_orthogonal (hd : 0 < d) {V : Measure M} (hV : IsRiemannianVolume d V)
     (hS : SoggeKernelEstimate d V) :
     ∃ C : ℝ, 0 < C ∧ ∀ (φ : ℕ → M → ℝ) (lam : ℕ → ℝ), IsLaplaceEigenbasis d V φ lam →
-      ∀ L : ℝ, 0 < L → ∀ f : M → ℝ, MemLp f 2 V →
+      ∀ L : ℝ, 0 < L → ∀ f : M → ℝ, Integrable f V →
       (∀ i, lam i < L → ∫ x, f x * φ i x ∂V = 0) →
       transportCost V f ≤
         ENNReal.ofReal (C / √L * ∫ x, |f x| ∂V) := by
@@ -82,12 +110,13 @@ theorem vaserstein_le_of_orthogonal (hd : 0 < d) {V : Measure M} (hV : IsRiemann
 
 /-- **Theorem 3.** Let `φ₀, φ₁, …` be an orthonormal basis of `L²(M)` of eigenfunctions,
 `-Δφ_i = lam_i φ_i`, `0 = lam₀ < lam₁ ≤ ⋯`, and let `f = ∑_{lam_k ≥ L} a_k φ_k ∈ L²(M)`, `L > 0`.
-Then `W₁(f⁺, f⁻) ≤ (C / √L) ‖f‖₁`, where `C` depends only on `M`. The hypothesis
+Then `W₁(f⁺, f⁻) ≤ (C / √L) ‖f‖₁`, where `C` depends only on `M`. The convergence of
+the series in `L²` includes that `f ∈ L²(M)`. The hypothesis
 `SoggeKernelEstimate` is the estimate (20), quoted from Sogge. -/
 theorem theorem3 (hd : 0 < d) {V : Measure M} (hV : IsRiemannianVolume d V)
     (hS : SoggeKernelEstimate d V) :
     ∃ C : ℝ, 0 < C ∧ ∀ (φ : ℕ → M → ℝ) (lam : ℕ → ℝ), IsLaplaceEigenbasis d V φ lam →
-      ∀ L : ℝ, 0 < L → ∀ (f : M → ℝ) (a : ℕ → ℝ), MemLp f 2 V → (∀ k, lam k < L → a k = 0) →
+      ∀ L : ℝ, 0 < L → ∀ (f : M → ℝ) (a : ℕ → ℝ), (∀ k, lam k < L → a k = 0) →
       Tendsto (fun n ↦ eLpNorm (fun x ↦ f x - ∑ k ∈ Finset.range n, a k * φ k x) 2 V) atTop
         (𝓝 0) →
       transportCost V f ≤
