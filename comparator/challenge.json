@@ -1,0 +1,17 @@
+{"root": "VasersteinUncertainty", "challenge": "VasersteinUncertaintyChallenge", "solution": "VasersteinUncertaintySolution",
+ "theorems": [
+  "VasersteinUncertainty.theorem1", "VasersteinUncertainty.theorem2", "VasersteinUncertainty.theorem3",
+  "VasersteinUncertainty.hausdorffMeasure_zeroSet_ge", "VasersteinUncertainty.proposition1",
+  "VasersteinUncertainty.proposition5", "VasersteinUncertainty.integral_exampleFun", "VasersteinUncertainty.norm_exampleFun",
+  "VasersteinUncertainty.integral_abs_exampleFun", "VasersteinUncertainty.zeroSet_exampleFun",
+  "VasersteinUncertainty.hausdorffMeasure_zeroSet_exampleFun", "VasersteinUncertainty.vaserstein_exampleFun",
+  "VasersteinUncertainty.remark_best_constant",
+  "VasersteinUncertainty.vaserstein_eq_iSup", "VasersteinUncertainty.vaserstein_eq_signedCost_one",
+  "VasersteinUncertainty.vaserstein_smul", "VasersteinUncertainty.exists_isoperimetric_box",
+  "VasersteinUncertainty.BoxAtlas.exists_isoperimetric",
+  "VasersteinUncertainty.BoxAtlas.exists_selection", "VasersteinUncertainty.BoxAtlas.lemma1",
+  "VasersteinUncertainty.BoxAtlas.proposition3", "VasersteinUncertainty.BoxAtlas.proposition4",
+  "VasersteinUncertainty.nonempty_boxAtlas_unitCube", "VasersteinUncertainty.exists_boxAtlas",
+  "VasersteinUncertainty.exists_isLaplaceEigenbasis", "VasersteinUncertainty.IsLaplaceEigenbasis.finite_setOf_lt",
+  "VasersteinUncertainty.exists_lintegral_le"
+ ]}
