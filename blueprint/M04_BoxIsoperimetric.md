@@ -15,3 +15,10 @@ So the `i`-th set is `T_i⁻¹(L_i ×ˢ b)` up to the condition on the box, of m
 For `u ∈ A` and every `i`: `∫φ(update u i t)dt ≥ 1`. Indeed if `u ∈ L_i`, then `update u i t ∈ L_i` for all `t ∈ [a_i,b_i]`, so the integral is `≥ l_i^{-1}l_i`. If `u ∉ L_i`, then `g ≠ 0` on the segment through `u`, `g > 0` at `u`, so the segment is in `A` and the integral is `≥ (2/l)l_i ≥ 1`.
 With `p = (n+1)/n`: `α ≤ ∫∏_i(∫φ(update u i t)dt)^{1/n}du ≤ (∫φ)^p ≤ (5(n+1)h)^{(n+1)/n}` by `MeasureTheory.lintegral_prod_lintegral_pow_le` (the grid-lines lemma of the Gagliardo-Nirenberg inequality; `#ι-1 = n`). Raise to `n/(n+1)`: `C = 5(n+1)`.
 (`L_j` is closed: it is the box intersected with `π_j⁻¹(P_j)`; `A` is relatively open in the box, so measurable.)
+
+## Implementation notes
+* (10) is proved in `rpow_volume_pos_le` (private) for `|{g > 0}| ≤ |{g < 0}|`; its steps are the
+  private lemmas `volume_pos_le_sum_lineSet` (1), `measurableSet_lineSet`,
+  `one_le_lintegral_gridDensity`, `lintegral_gridDensity_le` and `volume_le_rpow_lintegral` (3).
+* The points `w_i` are `mix i u v`; the exchange `T_i` is `exists_measurePreserving_mix`.
+* The intermediate value argument, used twice, is `mem_lineSet_zero`.

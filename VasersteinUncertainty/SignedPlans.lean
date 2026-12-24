@@ -10,10 +10,17 @@ public import VasersteinUncertainty.Transport
 /-!
 # Proposition 1: signed transport plans for `p > 1`
 
+For `p > 1` the infimum of `∬ |x - y|^p d|ρ|` over the signed transport plans between two
+probability measures of `[0, 1]` is `0` (Proposition 1 of Carroll, Massaneda and Ortega-Cerdà).
+
+The plans of the paper go from `δ_s` to `δ_t` by a staircase with `n` steps, of cost
+`(2n)^{1-p}`. They are averaged here with respect to a plan `π(s, t)`, which gives plans between
+arbitrary probability measures directly, see item 1.8 of `NOTEBOOK.md`.
+
 ## Implementation notes
 
-* The plan `π(s, t)` is the product `μ ⊗ ν`. The nodes `s + a (t - s) / n` of the staircase are
-  defined for real `a` with `Set.projIcc`; `a = j` gives `x_j` and `a = j + 1/2` the midpoints.
+* `π` is the product `μ ⊗ ν`. The nodes `s + a (t - s) / n` of the staircase are defined for real
+  `a` with `Set.projIcc`; `a = j` gives the node `x_j` and `a = j + 1/2` the midpoints.
 -/
 
 public section
@@ -69,6 +76,120 @@ private lemma edist_node_rpow_le {p : ℝ} (hp : 0 < p) {n : ℕ} (hn : 0 < n) {
   gcongr
   linarith
 
+/-! ### The staircase plans
+
+For a plan `π(s, t)` the positive part is the image of `π` on the diagonal `(s, s)` plus the images
+on the points `(m_{j+1}, x_{j+1})`, and the negative part is the sum of the images on the points
+`(m_{j+1}, x_j)`, where `x_j` are the nodes and `m_{j+1}` the midpoints of the staircase. -/
+
+/-- The point `(m_{j+1}, x_{j+1})`. -/
+private noncomputable def upStep (n j : ℕ) (z : I × I) : I × I :=
+  (node n (j + 1 / 2) z, node n (j + 1) z)
+
+/-- The point `(m_{j+1}, x_j)`. -/
+private noncomputable def downStep (n j : ℕ) (z : I × I) : I × I :=
+  (node n (j + 1 / 2) z, node n j z)
+
+private lemma measurable_upStep (n j : ℕ) : Measurable (upStep n j) :=
+  (continuous_node _ _).measurable.prodMk (continuous_node _ _).measurable
+
+private lemma measurable_downStep (n j : ℕ) : Measurable (downStep n j) :=
+  (continuous_node _ _).measurable.prodMk (continuous_node _ _).measurable
+
+/-- The positive part of the staircase plan. -/
+private noncomputable def posPlan (n : ℕ) (π : Measure (I × I)) : Measure (I × I) :=
+  π.map (fun z ↦ (z.1, z.1)) + ∑ j ∈ Finset.range n, π.map (upStep n j)
+
+/-- The negative part of the staircase plan. -/
+private noncomputable def negPlan (n : ℕ) (π : Measure (I × I)) : Measure (I × I) :=
+  ∑ j ∈ Finset.range n, π.map (downStep n j)
+
+private instance (n : ℕ) (π : Measure (I × I)) [IsFiniteMeasure π] :
+    IsFiniteMeasure (posPlan n π) := by
+  unfold posPlan; infer_instance
+
+private instance (n : ℕ) (π : Measure (I × I)) [IsFiniteMeasure π] :
+    IsFiniteMeasure (negPlan n π) := by
+  unfold negPlan; infer_instance
+
+private lemma map_sum_map {g : I × I → I} (hg : Measurable g) (π : Measure (I × I)) (n : ℕ)
+    {T : ℕ → I × I → I × I} (hT : ∀ j, Measurable (T j)) :
+    (∑ j ∈ Finset.range n, π.map (T j)).map g = ∑ j ∈ Finset.range n, π.map (g ∘ T j) := by
+  rw [Measure.map_finset_sum hg.aemeasurable]
+  exact Finset.sum_congr rfl fun j _ ↦ Measure.map_map hg (hT j)
+
+/-- The first marginals of `P = posPlan` and `N = negPlan` satisfy `P₁ = π₁ + N₁`. -/
+private lemma map_fst_posPlan (n : ℕ) (π : Measure (I × I)) :
+    (posPlan n π).map Prod.fst = π.map Prod.fst + (negPlan n π).map Prod.fst := by
+  have hD : Measurable fun z : I × I ↦ (z.1, z.1) := measurable_fst.prodMk measurable_fst
+  rw [posPlan, negPlan, Measure.map_add _ _ measurable_fst,
+    map_sum_map measurable_fst π n (measurable_upStep n),
+    map_sum_map measurable_fst π n (measurable_downStep n), Measure.map_map measurable_fst hD]
+  rfl
+
+/-- The second marginals of `P = posPlan` and `N = negPlan` satisfy `P₂ = π₂ + N₂`: the sum over
+the nodes telescopes. -/
+private lemma map_snd_posPlan {n : ℕ} (hn : 0 < n) (π : Measure (I × I)) :
+    (posPlan n π).map Prod.snd = π.map Prod.snd + (negPlan n π).map Prod.snd := by
+  have hD : Measurable fun z : I × I ↦ (z.1, z.1) := measurable_fst.prodMk measurable_fst
+  rw [posPlan, negPlan, Measure.map_add _ _ measurable_snd,
+    map_sum_map measurable_snd π n (measurable_upStep n),
+    map_sum_map measurable_snd π n (measurable_downStep n), Measure.map_map measurable_snd hD]
+  have e0 : π.map (Prod.snd ∘ fun z : I × I ↦ (z.1, z.1)) = π.map (node n (0 : ℕ)) := by
+    rw [Nat.cast_zero, node_zero]; rfl
+  have eU : ∀ j : ℕ, π.map (Prod.snd ∘ upStep n j) = π.map (node n (j + 1 : ℕ)) := fun j ↦ by
+    rw [Nat.cast_add_one]; rfl
+  have eL : ∀ j : ℕ, π.map (Prod.snd ∘ downStep n j) = π.map (node n j) := fun _ ↦ rfl
+  have en : π.map (node n n) = π.map Prod.snd := by rw [node_self hn]
+  simp only [e0, eU, eL]
+  rw [add_comm, ← Finset.sum_range_succ' (fun j : ℕ ↦ π.map (node n j)),
+    Finset.sum_range_succ, en, add_comm]
+
+/-- The cost of the `n` images of a probability measure by maps which move the two coordinates to
+points at distance at most `1 / (2n)`. -/
+private lemma lintegral_sum_map_le (π : Measure (I × I)) [IsProbabilityMeasure π] {p : ℝ} {n : ℕ}
+    {T : ℕ → I × I → I × I} (hT : ∀ j, Measurable (T j))
+    (h : ∀ j < n, ∀ z, edist (T j z).1 (T j z).2 ^ p ≤ ENNReal.ofReal ((2 * n : ℝ)⁻¹ ^ p)) :
+    ∫⁻ z, edist z.1 z.2 ^ p ∂(∑ j ∈ Finset.range n, π.map (T j))
+      ≤ n * ENNReal.ofReal ((2 * n : ℝ)⁻¹ ^ p) := by
+  rw [lintegral_finsetSum_measure]
+  refine (Finset.sum_le_card_nsmul _ _ (ENNReal.ofReal ((2 * n : ℝ)⁻¹ ^ p))
+    fun j hj ↦ ?_).trans_eq (by rw [Finset.card_range, nsmul_eq_mul])
+  rw [lintegral_map (measurable_edist.pow_const p) (hT j)]
+  refine (lintegral_mono (h j (Finset.mem_range.1 hj))).trans_eq ?_
+  rw [lintegral_const, measure_univ, mul_one]
+
+/-- The total cost of the staircase plan is at most `(2n)^{1-p}`: the diagonal costs nothing and
+each of the other `2n` pieces costs at most `(2n)^{-p}`. -/
+private lemma lintegral_posPlan_add_negPlan_le (π : Measure (I × I)) [IsProbabilityMeasure π]
+    {p : ℝ} (hp : 0 < p) {n : ℕ} (hn : 0 < n) :
+    ∫⁻ z, edist z.1 z.2 ^ p ∂(posPlan n π + negPlan n π)
+      ≤ ENNReal.ofReal ((2 * n : ℝ) ^ (1 - p)) := by
+  have hD : Measurable fun z : I × I ↦ (z.1, z.1) := measurable_fst.prodMk measurable_fst
+  have hdiag : ∫⁻ z, edist z.1 z.2 ^ p ∂π.map (fun z ↦ (z.1, z.1)) = 0 := by
+    rw [lintegral_map (measurable_edist.pow_const p) hD]
+    simp [ENNReal.zero_rpow_of_pos hp]
+  have hnode : ∀ j < n, (0 : ℝ) ≤ j + 1 / 2 ∧ (j : ℝ) + 1 / 2 ≤ n ∧ (j : ℝ) + 1 ≤ n := by
+    intro j hj
+    have : (j : ℝ) + 1 ≤ n := by exact_mod_cast hj
+    exact ⟨by positivity, by linarith, this⟩
+  have hsumU := lintegral_sum_map_le π (p := p) (n := n) (measurable_upStep n) fun j hj z ↦ by
+    obtain ⟨a, b, c⟩ := hnode j hj
+    refine edist_node_rpow_le hp hn a b (by positivity) c ?_ z
+    rw [show (j : ℝ) + 1 / 2 - (j + 1) = -(1 / 2) by ring, abs_neg,
+      abs_of_nonneg (by norm_num)]
+  have hsumL := lintegral_sum_map_le π (p := p) (n := n) (measurable_downStep n) fun j hj z ↦ by
+    obtain ⟨a, b, c⟩ := hnode j hj
+    refine edist_node_rpow_le hp hn a b (by positivity) (by linarith) ?_ z
+    rw [add_sub_cancel_left, abs_of_nonneg (by norm_num)]
+  rw [lintegral_add_measure, posPlan, negPlan, lintegral_add_measure, hdiag, zero_add]
+  refine (add_le_add hsumU hsumL).trans_eq ?_
+  have h2n : (0 : ℝ) < 2 * n := mul_pos two_pos (Nat.cast_pos.2 hn)
+  rw [← two_mul, ← mul_assoc, show (2 : ℝ≥0∞) * n = ENNReal.ofReal (2 * n) by
+      rw [ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_ofNat, ENNReal.ofReal_natCast],
+    ← ENNReal.ofReal_mul h2n.le, Real.rpow_sub h2n, Real.rpow_one, Real.inv_rpow h2n.le,
+    div_eq_mul_inv]
+
 /-- The plans `ρ_n` of the proof of Proposition 1, for two arbitrary measures: the staircase with
 `n` steps between `δ_s` and `δ_t`, averaged over a plan `π(s, t)`. The cost is at most
 `(2n)^{1-p}`. -/
@@ -79,79 +200,10 @@ theorem exists_isSignedCoupling_lintegral_le {μ ν : Measure I} [IsProbabilityM
   set π := μ.prod ν with hπ
   have hfst : π.map Prod.fst = μ := by rw [hπ, Measure.map_fst_prod, measure_univ, one_smul]
   have hsnd : π.map Prod.snd = ν := by rw [hπ, Measure.map_snd_prod, measure_univ, one_smul]
-  have hm : ∀ a, Measurable (node n a) := fun a ↦ (continuous_node n a).measurable
-  set D : I × I → I × I := fun z ↦ (z.1, z.1) with hD
-  set U : ℕ → I × I → I × I := fun j z ↦ (node n (j + 1 / 2) z, node n (j + 1) z)
-  set L : ℕ → I × I → I × I := fun j z ↦ (node n (j + 1 / 2) z, node n j z)
-  have hDm : Measurable D := measurable_fst.prodMk measurable_fst
-  have hUm : ∀ j, Measurable (U j) := fun j ↦ (hm _).prodMk (hm _)
-  have hLm : ∀ j, Measurable (L j) := fun j ↦ (hm _).prodMk (hm _)
-  set P : Measure (I × I) := π.map D + ∑ j ∈ Finset.range n, π.map (U j) with hP
-  set N : Measure (I × I) := ∑ j ∈ Finset.range n, π.map (L j) with hN
-  have hmap : ∀ (g : I × I → I), Measurable g → ∀ T : ℕ → I × I → I × I, (∀ j, Measurable (T j)) →
-      (∑ j ∈ Finset.range n, π.map (T j)).map g = ∑ j ∈ Finset.range n, π.map (g ∘ T j) := by
-    intro g hg T hT
-    rw [← Measure.mapₗ_apply_of_measurable hg, map_sum]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [Measure.mapₗ_apply_of_measurable hg, Measure.map_map hg (hT j)]
-  have h₁ : P.map Prod.fst = μ + N.map Prod.fst := by
-    rw [hP, hN, Measure.map_add _ _ measurable_fst, hmap _ measurable_fst U hUm,
-      hmap _ measurable_fst L hLm, Measure.map_map measurable_fst hDm]
-    exact congrArg (· + _) hfst
-  have h₂ : P.map Prod.snd = ν + N.map Prod.snd := by
-    rw [hP, hN, Measure.map_add _ _ measurable_snd, hmap _ measurable_snd U hUm,
-      hmap _ measurable_snd L hLm, Measure.map_map measurable_snd hDm]
-    have e0 : π.map (Prod.snd ∘ D) = π.map (node n (0 : ℕ)) := by
-      rw [Nat.cast_zero, node_zero]; rfl
-    have eU : ∀ j : ℕ, π.map (Prod.snd ∘ U j) = π.map (node n (j + 1 : ℕ)) := fun j ↦ by
-      rw [Nat.cast_add_one]; rfl
-    have eL : ∀ j : ℕ, π.map (Prod.snd ∘ L j) = π.map (node n j) := fun j ↦ rfl
-    have en : π.map (node n n) = ν := by rw [node_self hn, hsnd]
-    simp only [e0, eU, eL]
-    rw [add_comm, ← Finset.sum_range_succ' (fun j : ℕ ↦ π.map (node n j)),
-      Finset.sum_range_succ, en, add_comm]
-  refine ⟨P.toSignedMeasure - N.toSignedMeasure, isSignedCoupling_sub h₁ h₂, ?_⟩
-  refine (lintegral_mono' (totalVariation_toSignedMeasure_sub_le P N) le_rfl).trans ?_
-  have hc : Measurable fun z : I × I ↦ edist z.1 z.2 ^ p := measurable_edist.pow_const p
-  have hdiag : ∫⁻ z, edist z.1 z.2 ^ p ∂π.map D = 0 := by
-    rw [lintegral_map hc hDm]
-    simp [hD, ENNReal.zero_rpow_of_pos hp]
-  have hbound : ∀ T : I × I → I × I, Measurable T →
-      (∀ z, edist (T z).1 (T z).2 ^ p ≤ ENNReal.ofReal ((2 * n : ℝ)⁻¹ ^ p)) →
-      ∫⁻ z, edist z.1 z.2 ^ p ∂π.map T ≤ ENNReal.ofReal ((2 * n : ℝ)⁻¹ ^ p) := by
-    intro T hT h
-    rw [lintegral_map hc hT]
-    refine (lintegral_mono h).trans_eq ?_
-    rw [lintegral_const, hπ, measure_univ, mul_one]
-  have hsum : ∀ T : ℕ → I × I → I × I, (∀ j, Measurable (T j)) →
-      (∀ j < n, ∀ z, edist (T j z).1 (T j z).2 ^ p ≤ ENNReal.ofReal ((2 * n : ℝ)⁻¹ ^ p)) →
-      ∫⁻ z, edist z.1 z.2 ^ p ∂(∑ j ∈ Finset.range n, π.map (T j))
-        ≤ n * ENNReal.ofReal ((2 * n : ℝ)⁻¹ ^ p) := by
-    intro T hT h
-    rw [lintegral_finsetSum_measure]
-    refine (Finset.sum_le_card_nsmul _ _ _ fun j hj ↦
-      hbound (T j) (hT j) (h j (Finset.mem_range.1 hj))).trans_eq ?_
-    rw [Finset.card_range, nsmul_eq_mul]
-  have hnode : ∀ j < n, (0 : ℝ) ≤ j + 1 / 2 ∧ (j : ℝ) + 1 / 2 ≤ n ∧ (j : ℝ) + 1 ≤ n := by
-    intro j hj
-    have : (j : ℝ) + 1 ≤ n := by exact_mod_cast hj
-    exact ⟨by positivity, by linarith, this⟩
-  have hsumU := hsum U hUm fun j hj z ↦ by
-    obtain ⟨a, b, c⟩ := hnode j hj
-    refine edist_node_rpow_le hp hn a b (by positivity) c ?_ z
-    rw [show (j : ℝ) + 1 / 2 - (j + 1) = -(1 / 2) by ring, abs_neg,
-      abs_of_nonneg (by norm_num)]
-  have hsumL := hsum L hLm fun j hj z ↦ by
-    obtain ⟨a, b, c⟩ := hnode j hj
-    refine edist_node_rpow_le hp hn a b (by positivity) (by linarith) ?_ z
-    rw [add_sub_cancel_left, abs_of_nonneg (by norm_num)]
-  rw [lintegral_add_measure, hP, lintegral_add_measure, hdiag, zero_add]
-  refine (add_le_add hsumU hsumL).trans_eq ?_
-  have h2n : (0 : ℝ) < 2 * n := mul_pos two_pos (Nat.cast_pos.2 hn)
-  rw [← two_mul, ← mul_assoc, show (2 : ℝ≥0∞) * n = ENNReal.ofReal (2 * n) by
-      rw [ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_ofNat, ENNReal.ofReal_natCast],
-    ← ENNReal.ofReal_mul h2n.le, Real.rpow_sub h2n, Real.rpow_one, Real.inv_rpow h2n.le,
-    div_eq_mul_inv]
+  refine ⟨(posPlan n π).toSignedMeasure - (negPlan n π).toSignedMeasure,
+    isSignedCoupling_sub (hfst ▸ map_fst_posPlan n π) (hsnd ▸ map_snd_posPlan hn π), ?_⟩
+  exact (lintegral_mono' (totalVariation_toSignedMeasure_sub_le _ _) le_rfl).trans
+    (lintegral_posPlan_add_negPlan_le π hp hn)
 
 /-- **Proposition 1.** For `p > 1` the infimum of `∬ |x - y|^p d|ρ|(x, y)` over all the signed
 transport plans between two probability measures of `[0, 1]` is `0`. -/

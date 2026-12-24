@@ -10,3 +10,12 @@
 * `ofReal_integral_sub_le_vaserstein`: proved already, from the review rv1.
 * `ofReal_integral_sub_le_lintegral_totalVariation` ([P] p. 13): let `P, N` be the Jordan decomposition of `ρ`. The marginals give `P.map fst = μ + N.map fst`, `P.map snd = ν + N.map snd` (the converse of `isSignedCoupling_sub`). So
 `∫hdμ-∫hdν = ∫(h(x)-h(y))dP - ∫(h(x)-h(y))dN ≤ ∫|h(x)-h(y)|d(P+N) ≤ ∫dist d|ρ|`.
+
+## Implementation notes
+* `vaserstein_eq_transportCost` identifies `W₁` with `TauCeti.transportCost` of `edist`; then
+  `vaserstein_comm` and `vaserstein_smul` are `TauCeti.transportCost_comm` and
+  `TauCeti.transportCost_smul`.
+* `totalVariation_toSignedMeasure_sub_le` does not use a Hahn set: by
+  `Measure.toJordanDecomposition_toSignedMeasure_sub` the two parts are `P - N` and `N - P`.
+* New public lemma `integrable_of_continuous` (continuous functions on a compact space, finite
+  measure), used also by `Example`.

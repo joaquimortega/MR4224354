@@ -7,3 +7,9 @@ First marginals: `P.map fst = μ + ∑(m_j)_*π = μ + N.map fst`. Second: `P.ma
 So `ρ = P-N` is a signed coupling (`isSignedCoupling_sub`), `|ρ| ≤ P+N`. Cost: on the diagonal `0^p = 0` (`p > 0`); each of the other `2n` maps has `|x-y| = |t-s|/(2n) ≤ 1/(2n)`, so the total is `≤ 2n(2n)^{-p}`. The maps can be defined with `Set.projIcc` or by `⟨_, proof⟩`.
 
 **`proposition1`.** `(2n)^{1-p} → 0` as `p > 1` (`tendsto_rpow_neg_atTop`), so `signedCost ≤ ofReal((2n)^{1-p}) → 0` (`le_of_tendsto'`).
+
+## Implementation notes
+* The positive and negative parts are the private definitions `posPlan n π` and `negPlan n π`
+  (indices `j < n`, points `(m_{j+1}, x_{j+1})` and `(m_{j+1}, x_j)`), for an arbitrary plan `π`;
+  their marginals are `map_fst_posPlan`, `map_snd_posPlan`, their cost
+  `lintegral_posPlan_add_negPlan_le`.

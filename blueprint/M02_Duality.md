@@ -16,3 +16,9 @@ We get `T : C(X×X) →ₗ ℝ`, `T ≤ N`, `T(w) = N(w)`. If `u ≥ 0`: `-T(u) 
 **`vaserstein_le_lintegral_totalVariation`.** If the right side is `∞`, nothing. Else the first theorem with `c` = its `toReal` and `ofReal_integral_sub_le_lintegral_totalVariation`.
 
 **`vaserstein_eq_signedCost_one`.** (Signed couplings exist only if the masses are equal: evaluate the marginals at `univ`.) `≤` is the previous result (`rpow_one`). `≥`: a coupling `ρ` is finite (`ρ(X×X) = μ(X)`), `ρ.toSignedMeasure` is a signed coupling (`isSignedCoupling_sub` with `N = 0`, or directly) and its total variation is `≤ ρ`.
+
+## Implementation notes
+* The Hahn–Banach and Riesz–Markov argument above (steps 1–6) is not used. For probability
+  measures the duality and the optimal plan are in Tau Ceti
+  (`wassersteinEDist_one_eq_iSup_of_compactSpace`, `exists_isOptimalCoupling_edist`); two measures
+  of the same mass `m > 0` are reduced to this case by multiplying by `m⁻¹`.

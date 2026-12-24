@@ -9,6 +9,11 @@ public import VasersteinUncertainty.LowerBounds
 
 /-!
 # Theorem 1
+
+The unit cube `Q₀ = [0, 1]^d`, with the Euclidean distance and the Lebesgue measure, is covered by
+one box: the identity `[0, 1]^d → Q₀`, which changes the distance of the maximum into the Euclidean
+one with constants `1` and `max 1 √d`. Theorem 1 of Carroll, Massaneda and Ortega-Cerdà (in the
+form of the corrigendum) is then `BoxAtlas.uncertainty`.
 -/
 
 public section
@@ -27,6 +32,23 @@ instance compactSpace_unitCube (d : ℕ) : CompactSpace (unitCube d) := by
     simp [unitCube, Pi.le_def, forall_and]
   rw [h]
   exact isCompact_Icc.image (EuclideanSpace.equiv (Fin d) ℝ).symm.continuous
+
+/-- The unit cube is a product of intervals. -/
+theorem unitCube_eq_preimage (d : ℕ) :
+    unitCube d = WithLp.ofLp ⁻¹' (univ.pi fun _ : Fin d ↦ Icc (0 : ℝ) 1) := by
+  ext x
+  simp only [unitCube, mem_ofPred_eq, mem_preimage, mem_univ_pi]
+
+/-- The unit cube is a measurable set. -/
+theorem measurableSet_unitCube (d : ℕ) : MeasurableSet (unitCube d) :=
+  (isCompact_iff_compactSpace.2 (compactSpace_unitCube d)).isClosed.measurableSet
+
+/-- The Lebesgue measure of the unit cube is finite. -/
+instance isFiniteMeasure_cubeVolume (d : ℕ) : IsFiniteMeasure (cubeVolume d) := by
+  refine ⟨?_⟩
+  rw [cubeVolume, comap_subtypeVal_apply (measurableSet_unitCube d), image_univ,
+    Subtype.range_coe]
+  exact (isCompact_iff_compactSpace.2 (compactSpace_unitCube d)).measure_lt_top
 
 /-- The unit cube is covered by one box. -/
 theorem nonempty_boxAtlas_unitCube (d : ℕ) :
@@ -56,8 +78,6 @@ theorem nonempty_boxAtlas_unitCube (d : ℕ) :
         (WithLp.toLp 2 u) (WithLp.toLp 2 v)
   have hvol : ∀ s ⊆ unitBox d, MeasurableSet s → cubeVolume d (ψ '' s) = volume s := by
     intro s hs hsm
-    have hmeas : MeasurableSet (unitCube d) :=
-      (isCompact_iff_compactSpace.2 (compactSpace_unitCube d)).isClosed.measurableSet
     have himg : Subtype.val '' (ψ '' s) = WithLp.ofLp ⁻¹' s := by
       rw [image_image]
       ext y
@@ -66,7 +86,7 @@ theorem nonempty_boxAtlas_unitCube (d : ℕ) :
         simpa [hψ u (hs hu)] using hu
       · intro hy
         exact ⟨_, hy, by simp [hψ _ (hs hy)]⟩
-    rw [cubeVolume, (MeasurableEmbedding.subtypeVal hmeas).comap_apply, himg]
+    rw [cubeVolume, (MeasurableEmbedding.subtypeVal (measurableSet_unitCube d)).comap_apply, himg]
     exact (PiLp.volume_preserving_ofLp (Fin d)).measure_preimage hsm.nullMeasurableSet
   refine ⟨{
     ψ := fun _ ↦ ψ

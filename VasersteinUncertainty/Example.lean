@@ -10,17 +10,18 @@ public import VasersteinUncertainty.UnitCube
 /-!
 # Proposition 5: an example
 
-The function `f_ε(x) = h_ε(x_d)`. The dimension is `d = n + 1` and `x_d` is `x (Fin.last n)`.
+Carroll, Massaneda and Ortega-Cerdà, Proposition 5: the functions `f_ε(x) = h_ε(x_d)` on the unit
+cube, which show that the exponent in Theorem 1 cannot be smaller than `1`. The dimension is
+`d = n + 1` and `x_d` is `x (Fin.last n)`.
 
-## Implementation notes
+Every integral over the cube is reduced to an integral on `[0, 1]` (`integral_cubeVolume_last`),
+and then, by the oddness of `h_ε` with respect to `1/2`, to `[0, 1/2]`. There `h_ε(s + 1/2)` lies
+between the triangle of height `1/ε` and base `[0, ε]` and the same triangle plus `ε²`. The upper
+bound for `W₁` uses the plan which moves `x` to its reflection `x_d ↦ 1 - x_d`; the lower bound
+uses the `1`-Lipschitz function `x_d - 1/2`.
 
-* Every integral over the cube is reduced to an integral on `[0, 1]` (`integral_cubeVolume_last`),
-  and then, by the oddness of `h_ε` with respect to `1/2`, to `[0, 1/2]`. There `h_ε(s + 1/2)` lies
-  between the triangle of height `1/ε` and base `[0, ε]` and the same triangle plus `ε²`.
-* The upper bound for `W₁` uses the plan which moves `x` to its reflection `x_d ↦ 1 - x_d`; the
-  lower bound uses the `1`-Lipschitz function `x_d - 1/2`.
-* NOTEBOOK: the remark after Proposition 5 says that the constant in (1) cannot be greater than `1`;
-  the same family of functions shows that it cannot be greater than `1/2`.
+For the constant in the remark after Proposition 5 (`remark_best_constant`) see item 1.11 of
+`NOTEBOOK.md`.
 -/
 
 public noncomputable section
@@ -281,24 +282,12 @@ private lemma integral_of_symmetric {g : ℝ → ℝ} (hg : Continuous g) (h : �
 
 /-! ### Reduction to one variable -/
 
-private instance isFiniteMeasure_cubeVolume (d : ℕ) : IsFiniteMeasure (cubeVolume d) := by
-  have hK : IsCompact (unitCube d) := isCompact_iff_compactSpace.2 inferInstance
-  refine ⟨?_⟩
-  rw [cubeVolume, comap_subtypeVal_apply hK.measurableSet, image_univ, Subtype.range_coe]
-  exact hK.measure_lt_top
-
 /-- The integral on the cube of a function of the last coordinate. -/
 private lemma integral_cubeVolume_last (n : ℕ) {g : ℝ → ℝ} (hg : Continuous g) :
     ∫ x, g (x.val (Fin.last n)) ∂cubeVolume (n + 1) = ∫ t in (0 : ℝ)..1, g t := by
-  have hQ : unitCube (n + 1) =
-      WithLp.ofLp ⁻¹' (univ.pi fun _ : Fin (n + 1) ↦ Icc (0 : ℝ) 1) := by
-    ext x
-    simp only [unitCube, mem_ofPred_eq, mem_preimage, mem_univ_pi]
-  have hm : MeasurableSet (unitCube (n + 1)) := by
-    rw [hQ]
-    exact (MeasurableSet.univ_pi fun _ ↦ measurableSet_Icc).preimage (by fun_prop)
   have hprob : IsProbabilityMeasure (volume.restrict (Icc (0 : ℝ) 1)) := ⟨by simp⟩
-  rw [cubeVolume, integral_subtype_comap hm fun x ↦ g (x (Fin.last n)), hQ,
+  rw [cubeVolume, integral_subtype_comap (measurableSet_unitCube _) fun x ↦ g (x (Fin.last n)),
+    unitCube_eq_preimage,
     (PiLp.volume_preserving_ofLp (Fin (n + 1))).setIntegral_preimage_emb
       (MeasurableEquiv.toLp 2 (Fin (n + 1) → ℝ)).symm.measurableEmbedding
       (fun y ↦ g (y (Fin.last n))), volume_pi, Measure.restrict_pi_pi,
@@ -390,11 +379,9 @@ theorem hausdorffMeasure_zeroSet_exampleFun (n : ℕ) {ε : ℝ} (hε : 0 < ε) 
         · simpa only [g, Fin.snoc_castSucc] using hz j
       refine ⟨⟨g z, hmem⟩, ?_, rfl⟩
       simp only [g, mem_ofPred_eq, Fin.snoc_last]
-  have hQ : unitCube n = WithLp.ofLp ⁻¹' (univ.pi fun _ : Fin n ↦ Icc (0 : ℝ) 1) := by
-    ext x
-    simp only [unitCube, mem_ofPred_eq, mem_preimage, mem_univ_pi]
   rw [← isometry_subtypeVal.euclideanHausdorffMeasure_image, himage,
-    hg.euclideanHausdorffMeasure_image, EuclideanSpace.euclideanHausdorffMeasure_eq_volume, hQ,
+    hg.euclideanHausdorffMeasure_image, EuclideanSpace.euclideanHausdorffMeasure_eq_volume,
+    unitCube_eq_preimage,
     (PiLp.volume_preserving_ofLp (Fin n)).measure_preimage
       (MeasurableSet.univ_pi fun _ ↦ measurableSet_Icc).nullMeasurableSet, volume_pi_pi]
   simp
@@ -430,13 +417,6 @@ private lemma exists_reflection (n : ℕ) :
     · rw [hne _ _ hi]
       exact hy i
   let r : unitCube (n + 1) → unitCube (n + 1) := fun x ↦ ⟨R x.val, hmaps _ x.property⟩
-  have hm : MeasurableSet (unitCube (n + 1)) := by
-    have hQ : unitCube (n + 1) =
-        WithLp.ofLp ⁻¹' (univ.pi fun _ : Fin (n + 1) ↦ Icc (0 : ℝ) 1) := by
-      ext x
-      simp only [unitCube, mem_ofPred_eq, mem_preimage, mem_univ_pi]
-    rw [hQ]
-    exact (MeasurableSet.univ_pi fun _ ↦ measurableSet_Icc).preimage (by fun_prop)
   have hrm : Measurable r := (hR.measurable.comp measurable_subtypeVal).subtype_mk
   refine ⟨r, ⟨hrm, ?_⟩, fun x ↦ hlast _, fun x ↦ ?_⟩
   · ext s hs
@@ -452,6 +432,7 @@ private lemma exists_reflection (n : ℕ) :
         refine ⟨⟨y, hy⟩, ?_, rfl⟩
         have : r ⟨y, hy⟩ = z := Subtype.ext hzy.symm
         rwa [mem_preimage, this]
+    have hm := measurableSet_unitCube (n + 1)
     rw [Measure.map_apply hrm hs, cubeVolume, comap_subtypeVal_apply hm,
       comap_subtypeVal_apply hm, himage,
       hR.measure_preimage (hm.subtype_image hs).nullMeasurableSet]
@@ -465,106 +446,133 @@ private lemma exists_reflection (n : ℕ) :
       · rw [PiLp.sub_apply, hne _ _ hi, PiLp.single_apply, ite_eq_right hi, sub_self]
     rw [Subtype.dist_eq, dist_eq_norm, h, PiLp.norm_single, Real.norm_eq_abs, abs_sub_comm]
 
+/-- The lower bound for `W₁`, with the `1`-Lipschitz function `x_d - 1/2`. -/
+private lemma le_transportCost_exampleFun (n : ℕ) {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1 / 2) :
+    ENNReal.ofReal (ε / 2) ≤ transportCost (cubeVolume (n + 1)) (exampleFun n ε) := by
+  have hc := continuous_exampleProfile ε
+  have hint := integral_id_mul_profile_half hε hε'
+  set f := exampleFun n ε
+  have hfi : Integrable f (cubeVolume (n + 1)) := integrable_of_continuous _ f.continuous
+  have := isFiniteMeasure_posMeasure hfi
+  have := isFiniteMeasure_negMeasure hfi
+  let h : unitCube (n + 1) → ℝ := fun x ↦ x.val (Fin.last n) - 1 / 2
+  have hh : LipschitzWith 1 h := LipschitzWith.of_dist_le_mul fun x y ↦ by
+    rw [NNReal.coe_one, one_mul, Real.dist_eq, Subtype.dist_eq, dist_eq_norm]
+    simp only [h, sub_sub_sub_cancel_right]
+    exact PiLp.norm_apply_le (x.val - y.val) (Fin.last n)
+  refine le_trans (ENNReal.ofReal_le_ofReal ?_) (ofReal_integral_sub_le_vaserstein hh)
+  have hhf : Integrable (fun x ↦ h x * f x) (cubeVolume (n + 1)) :=
+    integrable_of_continuous _ (hh.continuous.mul f.continuous)
+  rw [integral_posMeasure_sub_integral_negMeasure f.continuous.aestronglyMeasurable hhf]
+  have hφ : Continuous fun t ↦ (t - 1 / 2) * exampleProfile ε t := by fun_prop
+  have hI : ∫ x, h x * f x ∂cubeVolume (n + 1) =
+      2 * ∫ s in (0 : ℝ)..1 / 2, s * exampleProfile ε (s + 1 / 2) := by
+    refine (integral_cubeVolume_last n hφ).trans ?_
+    rw [integral_of_symmetric hφ fun t ↦ by rw [exampleProfile_one_sub]; ring]
+    simp only [add_sub_cancel_right]
+  rw [hI]
+  linarith [hint.1]
+
+/-- The plan which moves each point of `f_ε⁺ dV` to its reflection is a transport plan between
+`f_ε⁺ dV` and `f_ε⁻ dV`. -/
+private lemma isCoupling_reflection (n : ℕ) (ε : ℝ) {r : unitCube (n + 1) → unitCube (n + 1)}
+    (hr : MeasurePreserving r (cubeVolume (n + 1)) (cubeVolume (n + 1)))
+    (hlast : ∀ x, (r x).val (Fin.last n) = 1 - x.val (Fin.last n)) :
+    IsCoupling ((posMeasure (cubeVolume (n + 1)) (exampleFun n ε)).map fun x ↦ (x, r x))
+      (posMeasure (cubeVolume (n + 1)) (exampleFun n ε))
+      (negMeasure (cubeVolume (n + 1)) (exampleFun n ε)) := by
+  set f := exampleFun n ε
+  have hfr : ∀ x, f (r x) = -f x := fun x ↦ by
+    change exampleProfile ε ((r x).val (Fin.last n)) = -exampleProfile ε (x.val (Fin.last n))
+    rw [hlast, exampleProfile_one_sub]
+  have hm : Measurable fun x ↦ ENNReal.ofReal (-f x) :=
+    f.continuous.measurable.neg.ennreal_ofReal
+  have hmap : (posMeasure (cubeVolume (n + 1)) f).map r =
+      negMeasure (cubeVolume (n + 1)) f := by
+    ext s hs
+    rw [Measure.map_apply hr.measurable hs, posMeasure, negMeasure,
+      withDensity_apply _ (hs.preimage hr.measurable), withDensity_apply _ hs,
+      ← hr.setLIntegral_comp_preimage hs hm]
+    simp only [hfr, neg_neg]
+  have hpair : Measurable fun x ↦ (x, r x) := measurable_id.prodMk hr.measurable
+  constructor
+  · rw [Measure.map_map measurable_fst hpair]
+    exact Measure.map_id
+  · rw [Measure.map_map measurable_snd hpair]
+    exact hmap
+
+/-- The upper bound for `W₁`, with the plan which moves each point to its reflection. -/
+private lemma transportCost_exampleFun_le (n : ℕ) {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1 / 2) :
+    transportCost (cubeVolume (n + 1)) (exampleFun n ε) ≤
+      ENNReal.ofReal (ε / 2 + ε ^ 2 / 4) := by
+  have hc := continuous_exampleProfile ε
+  have hint := integral_id_mul_profile_half hε hε'
+  obtain ⟨r, hr, hlast, hdist⟩ := exists_reflection n
+  refine iInf_le_of_le _ (iInf_le_of_le (isCoupling_reflection n ε hr hlast) ?_)
+  set f := exampleFun n ε
+  let φ : ℝ → ℝ := fun t ↦ max (exampleProfile ε t) 0 * |1 - 2 * t|
+  have hφ : Continuous φ := by
+    unfold φ
+    fun_prop
+  have hcost : ∫⁻ z, edist z.1 z.2
+        ∂((posMeasure (cubeVolume (n + 1)) f).map fun x ↦ (x, r x)) =
+      ∫⁻ x, ENNReal.ofReal (φ (x.val (Fin.last n))) ∂cubeVolume (n + 1) := by
+    have hpair : Measurable fun x ↦ (x, r x) := measurable_id.prodMk hr.measurable
+    rw [lintegral_map (by fun_prop) hpair, posMeasure]
+    change ∫⁻ x, edist x (r x)
+      ∂(cubeVolume (n + 1)).withDensity (fun x ↦ ENNReal.ofReal (f x)) = _
+    have he : Measurable fun x ↦ edist x (r x) := measurable_id.edist hr.measurable
+    rw [lintegral_withDensity_eq_lintegral_mul _ f.continuous.measurable.ennreal_ofReal he]
+    refine lintegral_congr fun x ↦ ?_
+    change ENNReal.ofReal (exampleProfile ε (x.val (Fin.last n))) * edist x (r x) = _
+    rw [edist_dist, hdist, ENNReal.ofReal_mul (le_max_right _ _), ENNReal.ofReal_max,
+      ENNReal.ofReal_zero, max_eq_left zero_le]
+  have hφi : Integrable (fun x : unitCube (n + 1) ↦ φ (x.val (Fin.last n)))
+      (cubeVolume (n + 1)) :=
+    integrable_of_continuous _ (by fun_prop)
+  rw [hcost, ← ofReal_integral_eq_lintegral_ofReal hφi
+    (.of_forall fun x ↦ mul_nonneg (le_max_right _ _) (abs_nonneg _)),
+    integral_cubeVolume_last n hφ]
+  refine ENNReal.ofReal_le_ofReal ?_
+  have h1 : ∫ t in (0 : ℝ)..1 / 2, φ t = 0 := by
+    refine (intervalIntegral.integral_congr (g := fun _ ↦ 0) fun t ht ↦ ?_).trans
+      intervalIntegral.integral_zero
+    rw [uIcc_of_le (by norm_num)] at ht
+    simp only [φ, max_eq_right (exampleProfile_nonpos ε ht.2), zero_mul]
+  have h2 : ∫ t in (1 / 2 : ℝ)..1, φ t =
+      2 * ∫ s in (0 : ℝ)..1 / 2, s * exampleProfile ε (s + 1 / 2) := by
+    have := intervalIntegral.integral_comp_add_right φ (a := 0) (b := 1 / 2) (1 / 2)
+    norm_num only at this
+    rw [← this, ← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_congr fun s hs ↦ ?_
+    rw [uIcc_of_le (by norm_num)] at hs
+    have h0 : |1 - 2 * (s + 1 / 2)| = 2 * s := by
+      rw [abs_of_nonpos (by linarith [hs.1])]
+      ring
+    simp only [φ, h0, max_eq_left (exampleProfile_nonneg ε (t := s + 1 / 2)
+      (by linarith [hs.1]))]
+    ring
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hφ.intervalIntegrable 0 (1 / 2))
+    (hφ.intervalIntegrable (1 / 2) 1), h1, h2, zero_add]
+  linarith [hint.2]
+
 /-- **Proposition 5 (iii)**: `ε/2 ≤ W₁(f_ε⁺, f_ε⁻) ≤ ε/2 + ε²/4`. -/
 theorem vaserstein_exampleFun (n : ℕ) {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1 / 2) :
     ENNReal.ofReal (ε / 2) ≤
         transportCost (cubeVolume (n + 1)) (exampleFun n ε) ∧
       transportCost (cubeVolume (n + 1)) (exampleFun n ε) ≤
-        ENNReal.ofReal (ε / 2 + ε ^ 2 / 4) := by
-  have hc := continuous_exampleProfile ε
-  have hint := integral_id_mul_profile_half hε hε'
-  set f := exampleFun n ε
-  have hfi : Integrable f (cubeVolume (n + 1)) :=
-    f.continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  constructor
-  · have := isFiniteMeasure_posMeasure hfi
-    have := isFiniteMeasure_negMeasure hfi
-    let h : unitCube (n + 1) → ℝ := fun x ↦ x.val (Fin.last n) - 1 / 2
-    have hh : LipschitzWith 1 h := LipschitzWith.of_dist_le_mul fun x y ↦ by
-      rw [NNReal.coe_one, one_mul, Real.dist_eq, Subtype.dist_eq, dist_eq_norm]
-      simp only [h, sub_sub_sub_cancel_right]
-      exact PiLp.norm_apply_le (x.val - y.val) (Fin.last n)
-    refine le_trans (ENNReal.ofReal_le_ofReal ?_) (ofReal_integral_sub_le_vaserstein hh)
-    have hhf : Integrable (fun x ↦ h x * f x) (cubeVolume (n + 1)) :=
-      (hh.continuous.mul f.continuous).integrable_of_hasCompactSupport
-        (HasCompactSupport.of_compactSpace _)
-    rw [integral_posMeasure_sub_integral_negMeasure f.continuous.aestronglyMeasurable hhf]
-    have hφ : Continuous fun t ↦ (t - 1 / 2) * exampleProfile ε t := by fun_prop
-    have hI : ∫ x, h x * f x ∂cubeVolume (n + 1) =
-        2 * ∫ s in (0 : ℝ)..1 / 2, s * exampleProfile ε (s + 1 / 2) := by
-      refine (integral_cubeVolume_last n hφ).trans ?_
-      rw [integral_of_symmetric hφ fun t ↦ by rw [exampleProfile_one_sub]; ring]
-      simp only [add_sub_cancel_right]
-    rw [hI]
-    linarith [hint.1]
-  · obtain ⟨r, hr, hlast, hdist⟩ := exists_reflection n
-    have hfr : ∀ x, f (r x) = -f x := fun x ↦ by
-      change exampleProfile ε ((r x).val (Fin.last n)) = -exampleProfile ε (x.val (Fin.last n))
-      rw [hlast, exampleProfile_one_sub]
-    have hm : Measurable fun x ↦ ENNReal.ofReal (-f x) :=
-      f.continuous.measurable.neg.ennreal_ofReal
-    have hmap : (posMeasure (cubeVolume (n + 1)) f).map r =
-        negMeasure (cubeVolume (n + 1)) f := by
-      ext s hs
-      rw [Measure.map_apply hr.measurable hs, posMeasure, negMeasure,
-        withDensity_apply _ (hs.preimage hr.measurable), withDensity_apply _ hs,
-        ← hr.setLIntegral_comp_preimage hs hm]
-      simp only [hfr, neg_neg]
-    have hρ : IsCoupling ((posMeasure (cubeVolume (n + 1)) f).map fun x ↦ (x, r x))
-        (posMeasure (cubeVolume (n + 1)) f) (negMeasure (cubeVolume (n + 1)) f) := by
-      have hpair : Measurable fun x ↦ (x, r x) := measurable_id.prodMk hr.measurable
-      constructor
-      · rw [Measure.map_map measurable_fst hpair]
-        exact Measure.map_id
-      · rw [Measure.map_map measurable_snd hpair]
-        exact hmap
-    refine iInf_le_of_le _ (iInf_le_of_le hρ ?_)
-    let φ : ℝ → ℝ := fun t ↦ max (exampleProfile ε t) 0 * |1 - 2 * t|
-    have hφ : Continuous φ := by
-      unfold φ
-      fun_prop
-    have hcost : ∫⁻ z, edist z.1 z.2
-          ∂((posMeasure (cubeVolume (n + 1)) f).map fun x ↦ (x, r x)) =
-        ∫⁻ x, ENNReal.ofReal (φ (x.val (Fin.last n))) ∂cubeVolume (n + 1) := by
-      have hpair : Measurable fun x ↦ (x, r x) := measurable_id.prodMk hr.measurable
-      rw [lintegral_map (by fun_prop) hpair, posMeasure]
-      change ∫⁻ x, edist x (r x)
-        ∂(cubeVolume (n + 1)).withDensity (fun x ↦ ENNReal.ofReal (f x)) = _
-      have he : Measurable fun x ↦ edist x (r x) := measurable_id.edist hr.measurable
-      rw [lintegral_withDensity_eq_lintegral_mul _ f.continuous.measurable.ennreal_ofReal he]
-      refine lintegral_congr fun x ↦ ?_
-      change ENNReal.ofReal (exampleProfile ε (x.val (Fin.last n))) * edist x (r x) = _
-      rw [edist_dist, hdist, ENNReal.ofReal_mul (le_max_right _ _), ENNReal.ofReal_max,
-        ENNReal.ofReal_zero, max_eq_left zero_le]
-    have hφi : Integrable (fun x : unitCube (n + 1) ↦ φ (x.val (Fin.last n)))
-        (cubeVolume (n + 1)) :=
-      (show Continuous fun x : unitCube (n + 1) ↦ φ (x.val (Fin.last n)) by
-        fun_prop).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-    rw [hcost, ← ofReal_integral_eq_lintegral_ofReal hφi
-      (.of_forall fun x ↦ mul_nonneg (le_max_right _ _) (abs_nonneg _)),
-      integral_cubeVolume_last n hφ]
-    refine ENNReal.ofReal_le_ofReal ?_
-    have h1 : ∫ t in (0 : ℝ)..1 / 2, φ t = 0 := by
-      refine (intervalIntegral.integral_congr (g := fun _ ↦ 0) fun t ht ↦ ?_).trans
-        intervalIntegral.integral_zero
-      rw [uIcc_of_le (by norm_num)] at ht
-      simp only [φ, max_eq_right (exampleProfile_nonpos ε ht.2), zero_mul]
-    have h2 : ∫ t in (1 / 2 : ℝ)..1, φ t =
-        2 * ∫ s in (0 : ℝ)..1 / 2, s * exampleProfile ε (s + 1 / 2) := by
-      have := intervalIntegral.integral_comp_add_right φ (a := 0) (b := 1 / 2) (1 / 2)
-      norm_num only at this
-      rw [← this, ← intervalIntegral.integral_const_mul]
-      refine intervalIntegral.integral_congr fun s hs ↦ ?_
-      rw [uIcc_of_le (by norm_num)] at hs
-      have h0 : |1 - 2 * (s + 1 / 2)| = 2 * s := by
-        rw [abs_of_nonpos (by linarith [hs.1])]
-        ring
-      simp only [φ, h0, max_eq_left (exampleProfile_nonneg ε (t := s + 1 / 2)
-        (by linarith [hs.1]))]
-      ring
-    rw [← intervalIntegral.integral_add_adjacent_intervals (hφ.intervalIntegrable 0 (1 / 2))
-      (hφ.intervalIntegrable (1 / 2) 1), h1, h2, zero_add]
-    linarith [hint.2]
+        ENNReal.ofReal (ε / 2 + ε ^ 2 / 4) :=
+  ⟨le_transportCost_exampleFun n hε hε', transportCost_exampleFun_le n hε hε'⟩
+
+/-- The right side of the inequality of Theorem 1 for `f_ε`, with `‖f_ε‖_∞ = 1/ε`,
+`H^n(Z(f_ε)) = 1` and the upper bound for `W₁`. -/
+private lemma transportCost_mul_exampleFun_le (n : ℕ) {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1 / 2)
+    (y : ℝ≥0∞) :
+    transportCost (cubeVolume (n + 1)) (exampleFun n ε) *
+        μHE[n + 1 - 1] (zeroSet (exampleFun n ε)) * y ≤
+      ENNReal.ofReal (ε / 2 + ε ^ 2 / 4) * y := by
+  rw [Nat.add_sub_cancel, hausdorffMeasure_zeroSet_exampleFun n hε, mul_one]
+  exact mul_le_mul_left (vaserstein_exampleFun n hε hε').2 _
 
 /-- **Proposition 5.** The inequality of Theorem 1 does not hold with an exponent `α < 1`. -/
 theorem proposition5 {d : ℕ} (hd : 0 < d) {α : ℝ} (hα : α < 1) :
@@ -585,10 +593,9 @@ theorem proposition5 {d : ℕ} (hd : 0 < d) {α : ℝ} (hα : α < 1) :
     (((ht.eventually_lt_const hC).and hhalf).and self_mem_nhdsWithin).exists
   replace hε : 0 < ε := hε
   have hm := integral_abs_exampleFun n hε hε'
-  have key := h (exampleFun n ε) (integral_exampleFun n ε)
-  rw [Nat.add_sub_cancel, hausdorffMeasure_zeroSet_exampleFun n hε, mul_one,
-    norm_exampleFun n hε (by linarith)] at key
-  replace key := key.trans (mul_le_mul_left (vaserstein_exampleFun n hε hε').2 _)
+  have key := (h (exampleFun n ε) (integral_exampleFun n ε)).trans
+    (transportCost_mul_exampleFun_le n hε hε' _)
+  rw [norm_exampleFun n hε (by linarith)] at key
   generalize ∫ x, |exampleFun n ε x| ∂cubeVolume (n + 1) = m at hm key
   have hm1 : 1 ≤ m := hm.1
   have hm0 : 0 < m := by linarith
@@ -625,10 +632,9 @@ theorem remark_best_constant {d : ℕ} (hd : 0 < d) {C : ℝ} (hC : 1 / 2 < C) :
     ⟨min (1 / 2) (C - 1 / 2), lt_min (by norm_num) (by linarith), min_le_left _ _,
       min_le_right _ _⟩
   have hm := integral_abs_exampleFun n hε hε'
-  have key := h (exampleFun n ε) (integral_exampleFun n ε)
-  rw [Nat.add_sub_cancel, hausdorffMeasure_zeroSet_exampleFun n hε, mul_one,
-    norm_exampleFun n hε (by linarith)] at key
-  replace key := key.trans (mul_le_mul_left (vaserstein_exampleFun n hε hε').2 _)
+  have key := (h (exampleFun n ε) (integral_exampleFun n ε)).trans
+    (transportCost_mul_exampleFun_le n hε hε' _)
+  rw [norm_exampleFun n hε (by linarith)] at key
   generalize ∫ x, |exampleFun n ε x| ∂cubeVolume (n + 1) = m at hm key
   rw [← ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_le_ofReal_iff (by positivity)] at key
   have h1 : (ε / 2 + ε ^ 2 / 4) * (1 / ε) = 1 / 2 + ε / 4 := by

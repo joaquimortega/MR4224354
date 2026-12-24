@@ -6,12 +6,16 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import VasersteinUncertainty.Defs
+public import TauCeti.MeasureTheory.OptimalTransport.Cost.Mixture
 
 /-!
 # Elementary properties of the Vaserstein distance
 
-The easy half of the Monge–Kantorovich duality (3), also for signed transport plans, and the
-measures `f⁺ dV`, `f⁻ dV`.
+For the distance `vaserstein` of Carroll, Massaneda and Ortega-Cerdà, formula (2), this file proves
+symmetry and homogeneity, the facts on the measures `f⁺ dV`, `f⁻ dV`, and the easy half of the
+Monge–Kantorovich duality (3): `∫ h dμ - ∫ h dν ≤ W₁(μ, ν)` for `1`-Lipschitz `h`, obtained by
+writing both integrals against a transport plan. The same bound holds for signed transport plans
+(used for Theorem 3), with the Jordan decomposition of the plan.
 -/
 
 public section
@@ -25,6 +29,13 @@ section Basic
 
 variable {X : Type*} [MeasurableSpace X]
 
+/-- `W₁` is the transport cost of the ground distance, in the sense of the Tau Ceti library. -/
+theorem vaserstein_eq_transportCost [PseudoEMetricSpace X] (μ ν : Measure X) :
+    vaserstein μ ν = TauCeti.transportCost (fun z : X × X ↦ edist z.1 z.2) μ ν := by
+  rw [TauCeti.transportCost_def]
+  exact le_antisymm (le_iInf₂ fun ρ hρ ↦ iInf₂_le ρ ⟨hρ.fst_eq, hρ.snd_eq⟩)
+    (le_iInf₂ fun ρ hρ ↦ iInf₂_le ρ ⟨hρ.map_fst, hρ.map_snd⟩)
+
 /-- The swapped plan is a plan between `ν` and `μ`. -/
 theorem IsCoupling.swap {ρ : Measure (X × X)} {μ ν : Measure X} (h : IsCoupling ρ μ ν) :
     IsCoupling (ρ.map Prod.swap) ν μ := by
@@ -37,48 +48,31 @@ theorem IsCoupling.swap {ρ : Measure (X × X)} {μ ν : Measure X} (h : IsCoupl
 /-- The distance is symmetric. -/
 theorem vaserstein_comm [PseudoEMetricSpace X] (μ ν : Measure X) :
     vaserstein μ ν = vaserstein ν μ := by
-  have key : ∀ μ ν : Measure X, vaserstein μ ν ≤ vaserstein ν μ := fun μ ν ↦ by
-    refine le_iInf₂ fun ρ hρ ↦ (iInf₂_le (ρ.map Prod.swap) hρ.swap).trans_eq ?_
-    rw [show (Prod.swap : X × X → X × X) = MeasurableEquiv.prodComm from rfl, lintegral_map_equiv]
-    exact lintegral_congr fun z ↦ edist_comm _ _
-  exact le_antisymm (key μ ν) (key ν μ)
+  simp only [vaserstein_eq_transportCost]
+  exact TauCeti.transportCost_comm (fun x y ↦ edist_comm x y) μ ν
 
 /-- The distance is homogeneous. With `c = 2/‖f‖₁` this is the remark on measures that are not
 probability measures at the beginning of the proof of Theorem 1. -/
 theorem vaserstein_smul [PseudoEMetricSpace X] {c : ℝ≥0∞} (hc : c ≠ ∞)
     (μ ν : Measure X) : vaserstein (c • μ) (c • ν) = c * vaserstein μ ν := by
-  rcases eq_or_ne c 0 with rfl | hc0
-  · rw [zero_smul, zero_smul, zero_mul]
-    refine le_antisymm ?_ zero_le
-    refine (iInf₂_le (0 : Measure (X × X))
-      ⟨Measure.map_zero _, Measure.map_zero _⟩).trans_eq ?_
-    exact lintegral_zero_measure _
-  have key : ∀ d : ℝ≥0∞, d ≠ 0 → d ≠ ∞ → ∀ μ ν : Measure X,
-      vaserstein (d • μ) (d • ν) ≤ d * vaserstein μ ν := by
-    intro d hd0 hd μ ν
-    conv_rhs => rw [vaserstein, ENNReal.mul_iInf_of_ne hd0 hd]
-    refine le_iInf fun ρ ↦ ?_
-    rw [ENNReal.mul_iInf_of_ne hd0 hd]
-    refine le_iInf fun hρ ↦ ?_
-    refine (iInf₂_le (d • ρ) ⟨by
-        rw [Measure.map_smul, hρ.map_fst]; exact measurable_fst.aemeasurable,
-      by
-        rw [Measure.map_smul, hρ.map_snd]; exact measurable_snd.aemeasurable⟩).trans_eq ?_
-    exact lintegral_smul_measure _ _
-  refine le_antisymm (key c hc0 hc μ ν) ?_
-  have h := key c⁻¹ (ENNReal.inv_ne_zero.2 hc) (ENNReal.inv_ne_top.2 hc0) (c • μ) (c • ν)
-  simp only [smul_smul, ENNReal.inv_mul_cancel hc0 hc, one_smul] at h
-  calc c * vaserstein μ ν ≤ c * (c⁻¹ * vaserstein (c • μ) (c • ν)) := by gcongr
-    _ = vaserstein (c • μ) (c • ν) := by
-      rw [← mul_assoc, ENNReal.mul_inv_cancel hc0 hc, one_mul]
+  simp only [vaserstein_eq_transportCost]
+  exact TauCeti.transportCost_smul hc _ μ ν
+
+/-- `f⁺ dV` is a finite measure. -/
+theorem isFiniteMeasure_posMeasure {V : Measure X} {f : X → ℝ} (hf : Integrable f V) :
+    IsFiniteMeasure (posMeasure V f) :=
+  isFiniteMeasure_withDensity_ofReal hf.hasFiniteIntegral
+
+/-- `f⁻ dV` is a finite measure. -/
+theorem isFiniteMeasure_negMeasure {V : Measure X} {f : X → ℝ} (hf : Integrable f V) :
+    IsFiniteMeasure (negMeasure V f) :=
+  isFiniteMeasure_withDensity_ofReal hf.neg.hasFiniteIntegral
 
 /-- `f⁺ dV` and `f⁻ dV` have the same mass if `f` has zero mean. -/
 theorem posMeasure_univ_eq_negMeasure_univ {V : Measure X} {f : X → ℝ} (hf : Integrable f V)
     (h : ∫ x, f x ∂V = 0) : posMeasure V f univ = negMeasure V f univ := by
-  have : IsFiniteMeasure (posMeasure V f) :=
-    isFiniteMeasure_withDensity_ofReal hf.hasFiniteIntegral
-  have : IsFiniteMeasure (negMeasure V f) :=
-    isFiniteMeasure_withDensity_ofReal hf.neg.hasFiniteIntegral
+  have := isFiniteMeasure_posMeasure hf
+  have := isFiniteMeasure_negMeasure hf
   rw [← ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)]
   rw [integral_eq_lintegral_pos_part_sub_lintegral_neg_part hf, sub_eq_zero] at h
   simpa only [posMeasure, negMeasure, withDensity_apply _ MeasurableSet.univ,
@@ -87,8 +81,7 @@ theorem posMeasure_univ_eq_negMeasure_univ {V : Measure X} {f : X → ℝ} (hf :
 /-- The mass of `f⁺ dV` is `‖f‖₁ / 2` if `f` has zero mean. -/
 theorem posMeasure_univ_of_integral_eq_zero {V : Measure X} {f : X → ℝ} (hf : Integrable f V)
     (h : ∫ x, f x ∂V = 0) : posMeasure V f univ = ENNReal.ofReal ((∫ x, |f x| ∂V) / 2) := by
-  have : IsFiniteMeasure (posMeasure V f) :=
-    isFiniteMeasure_withDensity_ofReal hf.hasFiniteIntegral
+  have := isFiniteMeasure_posMeasure hf
   have heq := posMeasure_univ_eq_negMeasure_univ hf h
   have habs : ∫⁻ x, ENNReal.ofReal |f x| ∂V = posMeasure V f univ + negMeasure V f univ := by
     simp only [posMeasure, negMeasure, withDensity_apply _ MeasurableSet.univ,
@@ -101,16 +94,6 @@ theorem posMeasure_univ_of_integral_eq_zero {V : Measure X} {f : X → ℝ} (hf 
   rw [integral_eq_lintegral_of_nonneg_ae (.of_forall fun x ↦ abs_nonneg (f x))
     hf.abs.aestronglyMeasurable, habs, ← heq, ENNReal.toReal_add (measure_ne_top _ _)
     (measure_ne_top _ _), add_self_div_two, ENNReal.ofReal_toReal (measure_ne_top _ _)]
-
-/-- `f⁺ dV` is a finite measure. -/
-theorem isFiniteMeasure_posMeasure {V : Measure X} {f : X → ℝ} (hf : Integrable f V) :
-    IsFiniteMeasure (posMeasure V f) := by
-  exact isFiniteMeasure_withDensity_ofReal hf.hasFiniteIntegral
-
-/-- `f⁻ dV` is a finite measure. -/
-theorem isFiniteMeasure_negMeasure {V : Measure X} {f : X → ℝ} (hf : Integrable f V) :
-    IsFiniteMeasure (negMeasure V f) := by
-  exact isFiniteMeasure_withDensity_ofReal hf.neg.hasFiniteIntegral
 
 /-- The marginals of a difference `P - N` of two positive measures. -/
 theorem isSignedCoupling_sub {P N : Measure (X × X)} [IsFiniteMeasure P] [IsFiniteMeasure N]
@@ -135,31 +118,8 @@ theorem isSignedCoupling_sub {P N : Measure (X × X)} [IsFiniteMeasure P] [IsFin
 theorem totalVariation_toSignedMeasure_sub_le {Y : Type*} [MeasurableSpace Y] (P N : Measure Y)
     [IsFiniteMeasure P] [IsFiniteMeasure N] :
     (P.toSignedMeasure - N.toSignedMeasure).totalVariation ≤ P + N := by
-  set ρ := P.toSignedMeasure - N.toSignedMeasure with hρ
-  obtain ⟨i, hi, hpos, hneg, hP, hN⟩ := ρ.toJordanDecomposition_spec
-  have hval : ∀ s, MeasurableSet s → ρ s = P.real s - N.real s := fun s hs ↦ by
-    rw [hρ, sub_apply, Measure.toSignedMeasure_apply_measurable hs,
-      Measure.toSignedMeasure_apply_measurable hs]
-  refine Measure.le_iff.2 fun A hA ↦ ?_
-  have h1 : ρ.toJordanDecomposition.posPart A ≤ P (i ∩ A) := by
-    rw [hP, SignedMeasure.toMeasureOfZeroLE_apply _ hpos hi hA,
-      ← ENNReal.ofReal_toReal (measure_ne_top P (i ∩ A))]
-    rw [ENNReal.coe_nnreal_eq]
-    refine ENNReal.ofReal_le_ofReal ?_
-    change ρ (i ∩ A) ≤ P.real (i ∩ A)
-    rw [hval _ (hi.inter hA)]
-    exact sub_le_self _ measureReal_nonneg
-  have h2 : ρ.toJordanDecomposition.negPart A ≤ N (iᶜ ∩ A) := by
-    rw [hN, SignedMeasure.toMeasureOfLEZero_apply _ hneg hi.compl hA,
-      ← ENNReal.ofReal_toReal (measure_ne_top N (iᶜ ∩ A))]
-    rw [ENNReal.coe_nnreal_eq]
-    refine ENNReal.ofReal_le_ofReal ?_
-    change -ρ (iᶜ ∩ A) ≤ N.real (iᶜ ∩ A)
-    rw [hval _ (hi.compl.inter hA), neg_sub]
-    exact sub_le_self _ measureReal_nonneg
-  rw [SignedMeasure.totalVariation, add_apply, add_apply]
-  exact add_le_add (h1.trans (measure_mono inter_subset_right))
-    (h2.trans (measure_mono inter_subset_right))
+  rw [SignedMeasure.totalVariation, Measure.toJordanDecomposition_toSignedMeasure_sub]
+  exact add_le_add Measure.sub_le Measure.sub_le
 
 /-- The integral against `f⁺ dV - f⁻ dV`. -/
 theorem integral_posMeasure_sub_integral_negMeasure {V : Measure X} {f h : X → ℝ}
@@ -192,9 +152,21 @@ theorem integral_posMeasure_sub_integral_negMeasure {V : Measure X} {f h : X →
 
 end Basic
 
+/-- A continuous function on a compact space is integrable for every finite measure. -/
+theorem integrable_of_continuous {Y : Type*} [TopologicalSpace Y] [CompactSpace Y]
+    [MeasurableSpace Y] [OpensMeasurableSpace Y] (m : Measure Y) [IsFiniteMeasure m]
+    {u : Y → ℝ} (hu : Continuous u) : Integrable u m :=
+  hu.integrable_of_hasCompactSupport (.of_compactSpace u)
+
 section WeakDuality
 
 variable {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X] [BorelSpace X]
+
+omit [MeasurableSpace X] [BorelSpace X] in
+private lemma ofReal_norm_sub_le_edist {h : X → ℝ} (hh : LipschitzWith 1 h) (x y : X) :
+    ENNReal.ofReal ‖h x - h y‖ ≤ edist x y := by
+  rw [ofReal_norm, ← eDist_eq_eNorm_sub]
+  simpa using hh x y
 
 /-- The easy half of (3): `∫ h dμ - ∫ h dν ≤ W₁(μ, ν)` if `h` is `1`-Lipschitz. -/
 theorem ofReal_integral_sub_le_vaserstein {μ ν : Measure X} {h : X → ℝ}
@@ -208,9 +180,8 @@ theorem ofReal_integral_sub_le_vaserstein {μ ν : Measure X} {h : X → ℝ}
     rw [← hρ.map_fst, integral_map measurable_fst.aemeasurable hm.aestronglyMeasurable]
   have h2 : ∫ x, h x ∂ν = ∫ z, h z.2 ∂ρ := by
     rw [← hρ.map_snd, integral_map measurable_snd.aemeasurable hm.aestronglyMeasurable]
-  have hle : ∀ z : X × X, ENNReal.ofReal ‖h z.1 - h z.2‖ ≤ edist z.1 z.2 := fun z ↦ by
-    have := hh z.1 z.2
-    rwa [ENNReal.coe_one, one_mul, edist_dist, Real.dist_eq] at this
+  have hle : ∀ z : X × X, ENNReal.ofReal ‖h z.1 - h z.2‖ ≤ edist z.1 z.2 :=
+    fun z ↦ ofReal_norm_sub_le_edist hh _ _
   have hd : Integrable (fun z : X × X ↦ h z.1 - h z.2) ρ := by
     refine ⟨((hm.comp measurable_fst).sub (hm.comp measurable_snd)).aestronglyMeasurable, ?_⟩
     rw [hasFiniteIntegral_iff_norm]
@@ -250,15 +221,11 @@ theorem ofReal_integral_sub_le_lintegral_totalVariation [CompactSpace X] {μ ν 
     change (P.map g).real s = (κ + N.map g).real s
     rwa [measureReal_add_apply, map_measureReal_apply hg hs, map_measureReal_apply hg hs]
   have hcont := hh.continuous
-  have hint : ∀ {Y : Type _} [TopologicalSpace Y] [CompactSpace Y] [MeasurableSpace Y]
-      [OpensMeasurableSpace Y] (m : Measure Y) [IsFiniteMeasure m] (u : Y → ℝ), Continuous u →
-      Integrable u m := fun m _ u hu ↦
-    hu.integrable_of_hasCompactSupport (.of_compactSpace u)
   have hsplit : ∀ (g : X × X → X), Continuous g → ∀ κ : Measure X, [IsFiniteMeasure κ] →
       P.map g = κ + N.map g → ∫ x, h x ∂κ = ∫ z, h (g z) ∂P - ∫ z, h (g z) ∂N := by
     intro g hg κ _ hκ
     have := congrArg (fun m : Measure X ↦ ∫ x, h x ∂m) hκ
-    rw [integral_add_measure (hint _ h hcont) (hint _ h hcont),
+    rw [integral_add_measure (integrable_of_continuous _ hcont) (integrable_of_continuous _ hcont),
       integral_map hg.aemeasurable hcont.aestronglyMeasurable,
       integral_map hg.aemeasurable hcont.aestronglyMeasurable] at this
     rw [this, add_sub_cancel_right]
@@ -268,21 +235,19 @@ theorem ofReal_integral_sub_le_lintegral_totalVariation [CompactSpace X] {μ ν 
   have hucont : Continuous u := (hcont.comp continuous_fst).sub (hcont.comp continuous_snd)
   have hsub : ∀ m : Measure (X × X), [IsFiniteMeasure m] →
       ∫ z, h z.1 ∂m - ∫ z, h z.2 ∂m = ∫ z, u z ∂m := fun m _ ↦
-    (integral_sub (hint m _ (hcont.comp continuous_fst))
-      (hint m _ (hcont.comp continuous_snd))).symm
-  have hle : ∀ z : X × X, ENNReal.ofReal ‖u z‖ ≤ edist z.1 z.2 := fun z ↦ by
-    have := hh z.1 z.2
-    rwa [ENNReal.coe_one, one_mul, edist_dist, Real.dist_eq] at this
+    (integral_sub (integrable_of_continuous m (hcont.comp continuous_fst))
+      (integrable_of_continuous m (hcont.comp continuous_snd))).symm
   have hkey : ∫ z, h z.1 ∂P - ∫ z, h z.1 ∂N - (∫ z, h z.2 ∂P - ∫ z, h z.2 ∂N)
       ≤ ∫ z, ‖u z‖ ∂(P + N) := by
     rw [sub_sub_sub_comm, hsub P, hsub N,
-      integral_add_measure (hint P _ hucont.norm) (hint N _ hucont.norm)]
+      integral_add_measure (integrable_of_continuous P hucont.norm)
+        (integrable_of_continuous N hucont.norm)]
     refine (Real.le_norm_self _).trans ((norm_sub_le _ _).trans ?_)
     exact add_le_add (norm_integral_le_integral_norm _) (norm_integral_le_integral_norm _)
   refine (ENNReal.ofReal_le_ofReal hkey).trans ?_
-  rw [ofReal_integral_eq_lintegral_ofReal (hint _ _ hucont.norm)
+  rw [ofReal_integral_eq_lintegral_ofReal (integrable_of_continuous _ hucont.norm)
     (.of_forall fun _ ↦ norm_nonneg _)]
-  exact lintegral_mono hle
+  exact lintegral_mono fun z ↦ ofReal_norm_sub_le_edist hh _ _
 
 end WeakDuality
 
