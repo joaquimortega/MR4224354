@@ -19,7 +19,8 @@ open scoped ENNReal NNReal
 namespace VasersteinUncertainty
 
 /-- The plans `ρ_n` of the proof of Proposition 1, for two arbitrary measures: the staircase with
-`n` steps between `δ_s` and `δ_t`, averaged over a plan `π(s, t)`. The cost is at most `(2n)^{1-p}`. -/
+`n` steps between `δ_s` and `δ_t`, averaged over a plan `π(s, t)`. The cost is at most
+`(2n)^{1-p}`. -/
 theorem exists_isSignedCoupling_lintegral_le {μ ν : Measure I} [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] {p : ℝ} (hp : 0 < p) {n : ℕ} (hn : 0 < n) :
     ∃ ρ : SignedMeasure (I × I), IsSignedCoupling ρ μ ν ∧

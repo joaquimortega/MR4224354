@@ -742,8 +742,8 @@ variable {d : ℕ} {M : Type*} [MetricSpace M] [MeasurableSpace M] [BorelSpace M
 family of cubes `Q_x`, with centres `x ∈ s` in one of the boxes and sides `0 < l(x) ≤ 2`, that are
 pairwise disjoint, full, unbalanced, in the limit case unless they are the whole box, and
 `∑_x ∫_{Q_x} |f| ≥ (9/10) ‖f‖₁ / (#κ · 5^d)`. -/
-theorem exists_selection [CompactSpace M] [Finite κ] (A : BoxAtlas d M V κ) (hd : 0 < d)
-    (f : C(M, ℝ)) (hf : 0 < ∫ y, |f y| ∂V) :
+theorem exists_selection [CompactSpace M] [Finite κ] (A : BoxAtlas d M V κ) (f : C(M, ℝ))
+    (hf : 0 < ∫ y, |f y| ∂V) :
     ∃ (k : κ) (s : Set (Fin d → ℝ)) (l : (Fin d → ℝ) → ℝ), s.Countable ∧ s ⊆ unitBox d ∧
       (∀ x ∈ s, 0 < l x ∧ l x ≤ 2) ∧
       (s.PairwiseDisjoint fun x ↦ closedBall x (l x / 2)) ∧
@@ -892,7 +892,7 @@ variable {d : ℕ} {M : Type*} [MetricSpace M] [CompactSpace M] [MeasurableSpace
 
 /-- Only finitely many eigenvalues are below `L`, so the sum in the definition of `B_L` is
 finite. -/
-theorem IsLaplaceEigenbasis.finite_setOf_lt (hd : 0 < d) {V : Measure M}
+theorem IsLaplaceEigenbasis.finite_setOf_lt {V : Measure M}
     (hV : IsRiemannianVolume d V) {φ : ℕ → M → ℝ} {lam : ℕ → ℝ} (h : IsLaplaceEigenbasis d V φ lam)
     (L : ℝ) : {i | lam i < L}.Finite := by
   sorry
