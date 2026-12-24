@@ -44,8 +44,8 @@ project:
     signed plans for p > 1 (Proposition 1); the example for the exponent (Proposition 5).
 
     Techniques. Stopping time and the Besicovitch covering theorem (the argument of the corrigendum); a relative
-    isoperimetric inequality for zero sets in boxes; Monge–Kantorovich duality by the theorems of Hahn–Banach
-    and Riesz–Markov; signed transport plans given by a spectral kernel.
+    isoperimetric inequality for zero sets in boxes; Monge–Kantorovich duality (Tau Ceti), extended to finite
+    measures; signed transport plans given by a spectral kernel.
 
     The formalization was directed by an author of the paper (J. Ortega-Cerdà). NOTEBOOK.md records the
     errors and gaps, the misprints, and the simplifications; a corrected version of the paper is
