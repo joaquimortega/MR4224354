@@ -38,6 +38,7 @@ theorem proposition3 {n : ℕ} (A : BoxAtlas (n + 1) M V κ) :
           ∑' x : s, ENNReal.ofReal (l x ^ n) ≤ μH[n] (zeroSet f) := by
   sorry
 
+omit [CompactSpace M] [Finite κ] in
 /-- The transport out of one cube: if `ν ≤ ‖f‖_∞ V` is a measure on the cube `S` of side `l`, then
 `∫ d(y, M ∖ S) dν(y) ≥ c ν(S)² / (‖f‖_∞ l^{d-1})`, by the formula with the distribution function. -/
 theorem exists_mul_sq_le_lintegral_infEDist {n : ℕ} (A : BoxAtlas (n + 1) M V κ) :

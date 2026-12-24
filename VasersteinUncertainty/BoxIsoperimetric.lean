@@ -33,10 +33,28 @@ meets `Z`. -/
 
 /-- The volume of `lineSet` is at most the length of the side times `H^n(Z)`, because the projection
 of `Z` in the direction `i` does not increase distances. -/
-theorem volume_lineSet_le {a b : Fin (n + 1) → ℝ} {Z : Set (Fin (n + 1) → ℝ)} (hZ : IsCompact Z)
-    (hZb : Z ⊆ Icc a b) (i : Fin (n + 1)) :
+theorem volume_lineSet_le {a b : Fin (n + 1) → ℝ} {Z : Set (Fin (n + 1) → ℝ)}
+    (i : Fin (n + 1)) :
     volume (lineSet a b Z i) ≤ ENNReal.ofReal (b i - a i) * μH[n] Z := by
-  sorry
+  have hL : LipschitzWith 1 (fun u : Fin (n + 1) → ℝ ↦ i.removeNth u) :=
+    LipschitzWith.of_dist_le_mul fun u v ↦ by
+      simp only [NNReal.coe_one, one_mul]
+      exact (dist_pi_le_iff dist_nonneg).2 fun j ↦ dist_le_pi_dist u v _
+  have hsub : lineSet a b Z i ⊆ (MeasurableEquiv.piFinSuccAbove (fun _ ↦ ℝ) i) ⁻¹'
+      (Icc (a i) (b i) ×ˢ ((fun u : Fin (n + 1) → ℝ ↦ i.removeNth u) '' Z)) := by
+    rintro u ⟨hu, t, -, htZ⟩
+    refine ⟨⟨hu.1 i, hu.2 i⟩, _, htZ, ?_⟩
+    ext j
+    simp only [Fin.removeNth, Function.update_of_ne (Fin.succAbove_ne i j)]
+    rfl
+  refine (measure_mono hsub).trans ?_
+  rw [(volume_preserving_piFinSuccAbove (fun _ ↦ ℝ) i).measure_preimage_equiv,
+    Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Icc]
+  gcongr
+  have h1 : (volume : Measure (Fin n → ℝ)) = μH[(n : ℝ)] := by
+    simpa using (hausdorffMeasure_pi_real (ι := Fin n)).symm
+  rw [h1]
+  simpa using hL.hausdorffMeasure_image_le (d := n) (by positivity) Z
 
 /-- `|A| |B| ≤ ∑_i |{u : the segment in the direction i meets Z}| |Q|`: to go from `u ∈ A` to
 `v ∈ B` changing one coordinate at a time, one has to cross `Z`. -/

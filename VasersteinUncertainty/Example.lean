@@ -45,12 +45,12 @@ theorem integral_exampleFun (n : ℕ) (ε : ℝ) : ∫ x, exampleFun n ε x ∂c
   sorry
 
 /-- **Proposition 5 (i)**: `‖f_ε‖_∞ = 1/ε`. -/
-theorem norm_exampleFun (n : ℕ) {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1 / 4) :
+theorem norm_exampleFun (n : ℕ) {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1) :
     ‖exampleFun n ε‖ = 1 / ε := by
   sorry
 
 /-- **Proposition 5 (i)**: `1 ≤ ‖f_ε‖₁ ≤ 1 + ε²`. -/
-theorem integral_abs_exampleFun (n : ℕ) {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1 / 4) :
+theorem integral_abs_exampleFun (n : ℕ) {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1 / 2) :
     1 ≤ ∫ x, |exampleFun n ε x| ∂cubeVolume (n + 1) ∧
       ∫ x, |exampleFun n ε x| ∂cubeVolume (n + 1) ≤ 1 + ε ^ 2 := by
   sorry
@@ -66,7 +66,7 @@ theorem hausdorffMeasure_zeroSet_exampleFun (n : ℕ) {ε : ℝ} (hε : 0 < ε) 
   sorry
 
 /-- **Proposition 5 (iii)**: `ε/2 ≤ W₁(f_ε⁺, f_ε⁻) ≤ ε/2 + ε²/4`. -/
-theorem vaserstein_exampleFun (n : ℕ) {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1 / 4) :
+theorem vaserstein_exampleFun (n : ℕ) {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1 / 2) :
     ENNReal.ofReal (ε / 2) ≤
         transportCost (cubeVolume (n + 1)) (exampleFun n ε) ∧
       transportCost (cubeVolume (n + 1)) (exampleFun n ε) ≤

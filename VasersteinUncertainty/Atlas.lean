@@ -62,19 +62,23 @@ variable {M : Type*} [MetricSpace M] [MeasurableSpace M] [BorelSpace M] {V : Mea
 @[expose] def cube {d : ℕ} (A : BoxAtlas d M V κ) (k : κ) (x : Fin d → ℝ) (l : ℝ) : Set M :=
   A.ψ k '' (closedBall x (l / 2) ∩ unitBox d)
 
+omit [BorelSpace M] in
 /-- The cubes are compact. -/
 theorem isCompact_cube {d : ℕ} (A : BoxAtlas d M V κ) (k : κ) (x : Fin d → ℝ) (l : ℝ) :
     IsCompact (A.cube k x l) := by
   sorry
 
+omit [BorelSpace M] in
 /-- The space is compact. -/
 theorem compactSpace {d : ℕ} [Finite κ] (A : BoxAtlas d M V κ) : CompactSpace M := by
   sorry
 
+omit [BorelSpace M] in
 /-- `V` is finite. -/
 theorem isFiniteMeasure {d : ℕ} [Finite κ] (A : BoxAtlas d M V κ) : IsFiniteMeasure V := by
   sorry
 
+omit [BorelSpace M] in
 /-- The volume of a cube with centre in the box and side `l ≤ 2` is comparable to `l^d`. -/
 theorem measure_cube_bounds {d : ℕ} (A : BoxAtlas d M V κ) (k : κ) {x : Fin d → ℝ}
     (hx : x ∈ unitBox d) {l : ℝ} (hl : 0 < l) (hl2 : l ≤ 2) :
@@ -83,9 +87,46 @@ theorem measure_cube_bounds {d : ℕ} (A : BoxAtlas d M V κ) (k : κ) {x : Fin 
   sorry
 
 /-- A set whose `n`-dimensional Hausdorff measure is finite is a null set, `d = n + 1`. -/
-theorem measure_eq_zero_of_hausdorffMeasure_ne_top {n : ℕ} [Finite κ]
-    (A : BoxAtlas (n + 1) M V κ) {Z : Set M} (hZ : IsClosed Z) (h : μH[n] Z ≠ ∞) : V Z = 0 := by
-  sorry
+theorem measure_eq_zero_of_hausdorffMeasure_ne_top {n : ℕ} [Countable κ]
+    (A : BoxAtlas (n + 1) M V κ) {Z : Set M} (h : μH[n] Z ≠ ∞) : V Z = 0 := by
+  classical
+  have hB : MeasurableSet (unitBox (n + 1)) := measurableSet_Icc
+  have key : ∀ k, V (Z ∩ A.ψ k '' unitBox (n + 1)) = 0 := by
+    intro k
+    set Zk := unitBox (n + 1) ∩ A.ψ k ⁻¹' Z
+    set φ := Function.invFunOn (A.ψ k) (unitBox (n + 1))
+    have inj : InjOn (A.ψ k) (unitBox (n + 1)) := fun u hu v hv e ↦ by
+      have := A.dist_le k u hu v hv
+      rw [e, dist_self, mul_zero] at this
+      exact dist_le_zero.1 this
+    have hφ : ∀ u ∈ unitBox (n + 1), φ (A.ψ k u) = u := fun u hu ↦ inj.leftInvOn_invFunOn hu
+    have lip : LipschitzOnWith A.Λ φ (Z ∩ A.ψ k '' unitBox (n + 1)) := by
+      refine LipschitzOnWith.of_dist_le_mul ?_
+      rintro _ ⟨-, u, hu, rfl⟩ _ ⟨-, v, hv, rfl⟩
+      rw [hφ u hu, hφ v hv]; exact A.dist_le k u hu v hv
+    have h1 := lip.hausdorffMeasure_image_le (d := (n : ℝ)) (by positivity)
+    have sub : Zk ⊆ φ '' (Z ∩ A.ψ k '' unitBox (n + 1)) := fun u hu ↦
+      ⟨A.ψ k u, ⟨hu.2, u, hu.1, rfl⟩, hφ u hu.1⟩
+    have h2 : μH[(n : ℝ)] Zk ≠ ∞ := by
+      refine ne_top_of_le_ne_top ?_ ((measure_mono sub).trans h1)
+      exact ENNReal.mul_ne_top (by simp) (ne_top_of_le_ne_top h (measure_mono inter_subset_left))
+    have h3 : volume Zk = 0 := by
+      have e := hausdorffMeasure_pi_real (ι := Fin (n + 1))
+      rw [← e]
+      refine (Measure.hausdorffMeasure_zero_or_top (d₁ := (n : ℝ)) ?_ Zk).resolve_right h2
+      simp
+    have s2 : Z ∩ A.ψ k '' unitBox (n + 1) ⊆
+        A.ψ k '' (toMeasurable volume Zk ∩ unitBox (n + 1)) := by
+      rintro _ ⟨hz, u, hu, rfl⟩
+      exact ⟨u, ⟨subset_toMeasurable _ _ ⟨hu, hz⟩, hu⟩, rfl⟩
+    refine le_antisymm ((measure_mono s2).trans ((A.measure_image_le k _ inter_subset_right
+      ((measurableSet_toMeasurable _ _).inter hB)).trans ?_)) zero_le
+    have : volume (toMeasurable volume Zk ∩ unitBox (n + 1)) = 0 :=
+      measure_mono_null inter_subset_left (by rw [measure_toMeasurable, h3])
+    rw [this, mul_zero]
+  have : Z = ⋃ k, Z ∩ A.ψ k '' unitBox (n + 1) := by
+    rw [← inter_iUnion, A.iUnion_eq, inter_univ]
+  rw [this]; exact measure_iUnion_null key
 
 /-- **The isoperimetric inequality (10) in the cubes of an atlas.** -/
 theorem exists_isoperimetric_cube {n : ℕ} (A : BoxAtlas (n + 1) M V κ) :
@@ -103,6 +144,7 @@ theorem exists_isoperimetric {n : ℕ} [Finite κ] (A : BoxAtlas (n + 1) M V κ)
       min (V {y | 0 < f y}) (V {y | f y < 0}) ^ ((n : ℝ) / (n + 1)) ≤ C * μH[n] (zeroSet f) := by
   sorry
 
+omit [BorelSpace M] in
 /-- The volume of the balls: `V(B(x, s)) ≤ C s^d`. -/
 theorem exists_measure_closedBall_le {d : ℕ} [Finite κ] (A : BoxAtlas d M V κ) :
     ∃ C : ℝ≥0, ∀ (x : M) (s : ℝ), 0 ≤ s → V (closedBall x s) ≤ C * ENNReal.ofReal (s ^ d) := by

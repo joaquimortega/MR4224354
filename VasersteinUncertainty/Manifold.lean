@@ -41,7 +41,10 @@ theorem IsRiemannianVolume.eq_riemannianVolume {V : Measure M} (hV : IsRiemannia
   sorry
 
 /-- A Riemannian manifold with a finite distance is connected. -/
-theorem preconnectedSpace_of_isRiemannianManifold : PreconnectedSpace M := by
+theorem preconnectedSpace_of_isRiemannianManifold (d : ℕ) (M : Type*) [MetricSpace M]
+    [ChartedSpace (EuclideanSpace ℝ (Fin d)) M] [IsManifold (𝓡 d) 1 M]
+    [RiemannianBundle (fun x : M ↦ TangentSpace (𝓡 d) x)] [IsRiemannianManifold (𝓡 d) M] :
+    PreconnectedSpace M := by
   sorry
 
 /-- Every point has a chart from the unit box as in the definition of `BoxAtlas`, and the point is

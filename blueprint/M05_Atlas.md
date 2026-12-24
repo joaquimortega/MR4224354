@@ -4,7 +4,7 @@
 * `isCompact_cube`: continuous image of a compact set. `compactSpace`: `univ = ⋃ψ_k(B)`. `isFiniteMeasure`: `V(ψ_k(B)) ≤ Λ`, finite sum.
 * `measure_cube_bounds`: `b(x,l) = ∏[max(x_i-l/2,0),min(x_i+l/2,1)]`; for `x_i ∈ [0,1]`, `l ≤ 2`, each side is in `[l/2,l]` (the three cases: `x_i+l/2 ≤ 1`; `x_i-l/2 ≥ 0`; neither, side `1 ≥ l/2` and `1 ≤ l`). `Real.volume_Icc_pi`; `volume_le`, `measure_image_le`.
   Keep the fact on the sides as a lemma: it is the hypothesis of `exists_isoperimetric_box`.
-* `measure_eq_zero_of_hausdorffMeasure_ne_top`: `Z_k = {u ∈ B : ψ_k(u) ∈ Z}` is closed. The inverse of `ψ_k` is `Λ`-Lipschitz on `ψ_k(B)`, so `μH[n](Z_k) ≤ Λ^nμH[n](Z) < ∞` (`LipschitzOnWith.hausdorffMeasure_image_le` for the inverse, or `AntilipschitzWith.hausdorffMeasure_preimage_le` for the restriction to the subtype `B`). So `|Z_k| = μH[n+1](Z_k) = 0`, `V(Z∩ψ_k(B)) = 0`.
+* `measure_eq_zero_of_hausdorffMeasure_ne_top` (proved in the review rv2, for any `Z`): `Z_k = {u ∈ B : ψ_k(u) ∈ Z}` is closed. The inverse of `ψ_k` is `Λ`-Lipschitz on `ψ_k(B)`, so `μH[n](Z_k) ≤ Λ^nμH[n](Z) < ∞` (`LipschitzOnWith.hausdorffMeasure_image_le` for the inverse, or `AntilipschitzWith.hausdorffMeasure_preimage_le` for the restriction to the subtype `B`). So `|Z_k| = μH[n+1](Z_k) = 0`, `V(Z∩ψ_k(B)) = 0`.
 * `exists_isoperimetric_cube`: apply M04 to `g = f∘ψ_k` in `b(x,l)`. `V(S∩{f>0}) ≤ Λ|{g>0}|`, so both volumes in the box are positive, `min(V…) ≤ Λ min(|…|)`, `μH[n]({g=0}) ≤ Λ^nμH[n](S∩Z(f))`. `C' = Λ^{n/(n+1)}Λ^nC`, made positive.
 
 * `exists_isoperimetric` (the whole space). Let `S_k = ψ_k(B)` (the cube with `x` = centre of `B`, `l = 1`, or `l = 2`), `N = #κ` (`N ≥ 1` since `V ≠ 0`), `C` the constant of the previous result, `V₀ = V(M) < ∞`,

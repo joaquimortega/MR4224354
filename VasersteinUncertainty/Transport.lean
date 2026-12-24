@@ -37,7 +37,7 @@ theorem vaserstein_comm [PseudoEMetricSpace X] (μ ν : Measure X) :
 
 /-- The distance is homogeneous. With `c = 2/‖f‖₁` this is the remark on measures that are not
 probability measures at the beginning of the proof of Theorem 1. -/
-theorem vaserstein_smul [PseudoEMetricSpace X] {c : ℝ≥0∞} (hc : c ≠ 0) (hc' : c ≠ ∞)
+theorem vaserstein_smul [PseudoEMetricSpace X] {c : ℝ≥0∞} (hc : c ≠ ∞)
     (μ ν : Measure X) : vaserstein (c • μ) (c • ν) = c * vaserstein μ ν := by
   sorry
 
@@ -84,19 +84,45 @@ end Basic
 
 section WeakDuality
 
-variable {X : Type*} [PseudoMetricSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
+variable {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X] [BorelSpace X]
 
 /-- The easy half of (3): `∫ h dμ - ∫ h dν ≤ W₁(μ, ν)` if `h` is `1`-Lipschitz. -/
-theorem ofReal_integral_sub_le_vaserstein {μ ν : Measure X} [IsFiniteMeasure μ] {h : X → ℝ}
+theorem ofReal_integral_sub_le_vaserstein {μ ν : Measure X} {h : X → ℝ}
     (hh : LipschitzWith 1 h) :
     ENNReal.ofReal (∫ x, h x ∂μ - ∫ x, h x ∂ν) ≤ vaserstein μ ν := by
-  sorry
+  refine le_iInf₂ fun ρ hρ ↦ ?_
+  by_cases hfin : ∫⁻ z, edist z.1 z.2 ∂ρ = ∞
+  · simp [hfin]
+  have hm : Measurable h := hh.continuous.measurable
+  have h1 : ∫ x, h x ∂μ = ∫ z, h z.1 ∂ρ := by
+    rw [← hρ.map_fst, integral_map measurable_fst.aemeasurable hm.aestronglyMeasurable]
+  have h2 : ∫ x, h x ∂ν = ∫ z, h z.2 ∂ρ := by
+    rw [← hρ.map_snd, integral_map measurable_snd.aemeasurable hm.aestronglyMeasurable]
+  have hle : ∀ z : X × X, ENNReal.ofReal ‖h z.1 - h z.2‖ ≤ edist z.1 z.2 := fun z ↦ by
+    have := hh z.1 z.2
+    rwa [ENNReal.coe_one, one_mul, edist_dist, Real.dist_eq] at this
+  have hd : Integrable (fun z : X × X ↦ h z.1 - h z.2) ρ := by
+    refine ⟨((hm.comp measurable_fst).sub (hm.comp measurable_snd)).aestronglyMeasurable, ?_⟩
+    rw [hasFiniteIntegral_iff_norm]
+    exact (lintegral_mono hle).trans_lt (lt_top_iff_ne_top.2 hfin)
+  rw [h1, h2]
+  by_cases hi : Integrable (fun z : X × X ↦ h z.2) ρ
+  · have hi1 : Integrable (fun z : X × X ↦ h z.1) ρ :=
+      (hd.add hi).congr (.of_forall fun z ↦ by simp)
+    rw [← integral_sub hi1 hi]
+    refine (ENNReal.ofReal_le_ofReal ((Real.le_norm_self _).trans
+      (norm_integral_le_integral_norm _))).trans ?_
+    rw [ofReal_integral_eq_lintegral_ofReal hd.norm (.of_forall fun _ ↦ norm_nonneg _)]
+    exact lintegral_mono hle
+  · have hi1 : ¬Integrable (fun z : X × X ↦ h z.1) ρ := fun hi1 ↦
+      hi ((hi1.sub hd).congr (.of_forall fun z ↦ by simp))
+    simp [integral_undef hi, integral_undef hi1]
 
 /-- The same for signed transport plans, as in the proof of Theorem 3:
 `∫ h dμ - ∫ h dν ≤ ∬ d(x, y) d|ρ|(x, y)`. -/
-theorem ofReal_integral_sub_le_lintegral_totalVariation {μ ν : Measure X} [IsFiniteMeasure μ]
-    [IsFiniteMeasure ν] {ρ : SignedMeasure (X × X)} (hρ : IsSignedCoupling ρ μ ν) {h : X → ℝ}
-    (hh : LipschitzWith 1 h) :
+theorem ofReal_integral_sub_le_lintegral_totalVariation [CompactSpace X] {μ ν : Measure X}
+    [IsFiniteMeasure μ] [IsFiniteMeasure ν] {ρ : SignedMeasure (X × X)}
+    (hρ : IsSignedCoupling ρ μ ν) {h : X → ℝ} (hh : LipschitzWith 1 h) :
     ENNReal.ofReal (∫ x, h x ∂μ - ∫ x, h x ∂ν) ≤ ∫⁻ z, edist z.1 z.2 ∂ρ.totalVariation := by
   sorry
 

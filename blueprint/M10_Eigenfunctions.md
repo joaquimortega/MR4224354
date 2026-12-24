@@ -11,7 +11,7 @@
 * `vaserstein_le_of_orthogonal`. Fix a cut-off `a`, `C₂₀` from (20) with `N = d+2`, `C₂₁` from (21). *First let `L ≥ lam₁`.* Let `B = B_L`, continuous on `M×M`, symmetric. Put
   `P = (B(x,y)f(x))⁺dV(x)dV(y) + σ`, `N = (B(x,y)f(x))⁻dV(x)dV(y)`, `σ` = image of `f⁻dV` by `x ↦ (x,x)`. All finite: `B` is bounded and `f ∈ L² ⊆ L¹`. `ρ_L = P-N`.
   Marginals (`isSignedCoupling_sub`): on a measurable set `A`, `∬1_A(x)B(x,y)f(x) = ∫_Af` by (19), so the first marginal is `f+f⁻ = f⁺`; `∬1_A(y)B(x,y)f(x) = ∑a(lam_i/L)(∫_Aφ_i)(∫fφ_i) = 0`, so the second one is `f⁻`.
-  `μ(M) = ν(M)`: `∫f = c^{-1}∫fφ₀ = 0`, as `lam₀ = 0 < L`. By `vaserstein_le_lintegral_totalVariation` and `totalVariation_toSignedMeasure_sub_le`: `W₁ ≤ ∬d(x,y)|B(x,y)||f(x)|dVdV` (`σ` lives on the diagonal)
+  By `vaserstein_le_lintegral_totalVariation` and `totalVariation_toSignedMeasure_sub_le`: `W₁ ≤ ∬d(x,y)|B(x,y)||f(x)|dVdV` (`σ` lives on the diagonal)
   `≤ ∫|f(x)|∫C₂₀L^{d/2}d(x,y)/(1+√Ld(x,y))^{d+2}dV(y)dV(x) ≤ (C₂₀/√L)C₂₁‖f‖₁`, since `√Ld ≤ 1+√Ld`. `B` depends on `f` only through `L`.
   *If `0 < L < lam₁`*: `lam_i < lam₁` only for `i = 0`, so `f` is also orthogonal to the `φ_i` with `lam_i < lam₁`: `W₁ ≤ (C/√lam₁)‖f‖₁ ≤ (C/√L)‖f‖₁`. `C = max(C₂₀C₂₁,1)`, independent of the basis.
 * `theorem3`: `f` is the limit in `L²` of `∑_{k<n}a_kφ_k`; for `lam_i < L`, `∫φ_i∑_{k<n}a_kφ_k = a_i = 0` for `n > i`; the scalar product is continuous (Hölder), so `∫fφ_i = 0`.
