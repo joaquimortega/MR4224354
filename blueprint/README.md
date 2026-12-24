@@ -12,9 +12,9 @@ One file per module; the Lean statements are in `VasersteinUncertainty/<Module>.
 | M07_LowerBounds | `LowerBounds` | Propositions 3, 4, end of the proof of Theorem 1 | M01, M06 |
 | M08_UnitCube | `UnitCube` | Theorem 1 | M07 |
 | M09_Manifold | `ManifoldBasic`, `Manifold` | Theorem 2 | M07, `ManifoldDefs` |
-| M10_Eigenfunctions | `Eigenfunctions` | Theorem 3, (19), (21), consequence for nodal sets | M02, M09 |
+| M10_Eigenfunctions | `Eigenfunctions` | Theorem 3, (19), (21), consequence for nodal sets | M02, M09, M12 |
 | M11_Example | `Example` | Proposition 5 and the remark after it | M01, M08 |
-| M12_KernelEstimate | `Eigenbasis`, `KernelEstimate` | (20), quoted in the paper | `ManifoldDefs`, `BeurlingLandau/` |
+| M12_KernelEstimate | `Eigenbasis`, `KernelEstimate` | (20), quoted in the paper | M09, `BeurlingLandau/` |
 
 ## Notation and conventions
 `W₁(μ,ν)` = `vaserstein μ ν ∈ [0,∞]`; `W₁(f⁺,f⁻)` = `transportCost V f`; `f^±dV` = `posMeasure V f`, `negMeasure V f`; `Z(f)` = `zeroSet f`.

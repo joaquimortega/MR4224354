@@ -1,6 +1,6 @@
 # Quality pass (Tau Ceti filters)
 
-Scope: all modules of `VasersteinUncertainty/` except `Defs`, `ManifoldDefs` and `ManifoldBasic`. No statement of a theorem in `comparator/challenge.json` changed. The other differences are helper lemmas: made private, moved, merged or replaced by library lemmas.
+Scope of the first pass (version `v1.0`): all modules of `VasersteinUncertainty/` except `Defs`, `ManifoldDefs` and `ManifoldBasic`. No statement of a theorem in `comparator/challenge.json` changed. The other differences are helper lemmas: made private, moved, merged or replaced by library lemmas.
 
 ## Q1. Copies of library lemmas
 * `Duality`: our proof of the Monge–Kantorovich duality (Hahn–Banach and Riesz–Markov) is replaced by the theorems of Tau Ceti for probability measures (`exists_isOptimalCoupling_edist`, `wassersteinEDist_one_eq_iSup_of_compactSpace`) and a normalization.
@@ -24,6 +24,12 @@ Every module docstring says what is proved, how, and which items of `NOTEBOOK.md
 ## Q6. Blueprint
 The documents M01–M11 have "Implementation notes": where the final proof differs from the text.
 
+## Version `v1.1`: the estimate (20)
+* `theorem3` and `hausdorffMeasure_zeroSet_ge` lose the hypothesis `SoggeKernelEstimate`, which is now the theorem `exists_abs_bernsteinKernel_le`. No other statement of `comparator/challenge.json` changed.
+* `Eigenfunctions` is split: the facts on the eigenbasis are in `Eigenbasis`, because `KernelEstimate` needs them. Seven private lemmas became public.
+* `BeurlingLandau/` is a copy without changes and was not part of the pass; it had its own in MR2956935.
+* `KernelEstimate` was read by an independent referee (`reviews/rv5_kernel_estimate.md`).
+
 ## Candidates for the library
 | Name | File | Statement |
 |---|---|---|
@@ -33,4 +39,4 @@ The documents M01–M11 have "Implementation notes": where the final proof diffe
 | `exists_isoperimetric_box` | `BoxIsoperimetric` | relative isoperimetric inequality in boxes for the zero set of a continuous function |
 | `BoxAtlas.exists_isoperimetric` | `LowerBounds` | the same on a connected compact space covered by bi-Lipschitz boxes |
 | `BoxAtlas.exists_selection` | `Selection` | stopping time and Besicovitch covering in such a space |
-| `infinite_of_chartedSpace`, `memLp_of_tendsto_eLpNorm_sub`, `integral_mul_hilbertBasis` (private) | `Eigenfunctions` | a manifold of positive dimension is infinite; limits in `L²` and Hilbert bases as integrals |
+| `infinite_of_chartedSpace`, `integral_mul_hilbertBasis` (`Eigenbasis`), `memLp_of_tendsto_eLpNorm_sub` (private) | `Eigenfunctions` | a manifold of positive dimension is infinite; limits in `L²` and Hilbert bases as integrals |

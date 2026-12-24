@@ -60,7 +60,7 @@ A corrected version of the paper, which includes the corrigendum, is [`fixed/vas
 ## Status
 
 - No `sorry`. The main theorems use only the axioms `propext`, `Classical.choice` and `Quot.sound`. There is no hypothesis from the literature.
-- 14 files, about 5300 lines; no warnings, and no linter is switched off.
+- 16 files, about 5600 lines, and the 13 files copied in `BeurlingLandau/`, about 6000 lines; no warnings, and no linter is switched off.
 - The [comparator](https://github.com/leanprover/comparator) accepts the 28 theorems of [`comparator/config.json`](comparator/config.json) against the self-contained file `VasersteinUncertaintyChallenge.lean`, which imports only Mathlib. See [`comparator/README.md`](comparator/README.md).
 - Quality pass with the filters of Tau Ceti: [`blueprint/QUALITY_PASS.md`](blueprint/QUALITY_PASS.md).
 

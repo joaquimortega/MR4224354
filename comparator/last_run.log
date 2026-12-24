@@ -1,38 +1,39 @@
 Resolving dependencies
 Building VasersteinUncertaintyChallenge
 ⚠ [18399/18401] Replayed VasersteinUncertaintyChallenge
-warning: VasersteinUncertaintyChallenge.lean:458:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:494:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:528:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:559:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:565:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:599:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:614:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:651:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:663:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:705:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:713:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:751:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:757:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:764:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:774:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:786:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:815:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:442:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:478:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:512:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:543:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:549:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:583:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:598:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:635:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:647:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:689:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:697:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:735:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:741:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:777:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:814:8: declaration uses `sorry`
 warning: VasersteinUncertaintyChallenge.lean:823:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:852:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:856:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:861:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:867:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:872:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:877:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:885:8: declaration uses `sorry`
-warning: VasersteinUncertaintyChallenge.lean:894:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:834:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:862:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:870:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:899:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:903:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:908:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:914:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:919:8: declaration uses `sorry`
 warning: VasersteinUncertaintyChallenge.lean:924:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:932:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:941:8: declaration uses `sorry`
+warning: VasersteinUncertaintyChallenge.lean:971:8: declaration uses `sorry`
 Build completed successfully (18401 jobs).
-Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, VasersteinUncertainty.theorem1, VasersteinUncertainty.theorem2, VasersteinUncertainty.theorem3, VasersteinUncertainty.hausdorffMeasure_zeroSet_ge, VasersteinUncertainty.proposition1, VasersteinUncertainty.proposition5, VasersteinUncertainty.integral_exampleFun, VasersteinUncertainty.norm_exampleFun, VasersteinUncertainty.integral_abs_exampleFun, VasersteinUncertainty.zeroSet_exampleFun, VasersteinUncertainty.hausdorffMeasure_zeroSet_exampleFun, VasersteinUncertainty.vaserstein_exampleFun, VasersteinUncertainty.remark_best_constant, VasersteinUncertainty.vaserstein_eq_iSup, VasersteinUncertainty.vaserstein_eq_signedCost_one, VasersteinUncertainty.vaserstein_smul, VasersteinUncertainty.exists_isoperimetric_box, VasersteinUncertainty.BoxAtlas.exists_isoperimetric, VasersteinUncertainty.BoxAtlas.exists_selection, VasersteinUncertainty.BoxAtlas.lemma1, VasersteinUncertainty.BoxAtlas.proposition3, VasersteinUncertainty.BoxAtlas.proposition4, VasersteinUncertainty.nonempty_boxAtlas_unitCube, VasersteinUncertainty.exists_boxAtlas, VasersteinUncertainty.exists_isLaplaceEigenbasis, VasersteinUncertainty.IsLaplaceEigenbasis.finite_setOf_lt, VasersteinUncertainty.exists_lintegral_kernel_le, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from VasersteinUncertaintyChallenge
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, VasersteinUncertainty.theorem1, VasersteinUncertainty.theorem2, VasersteinUncertainty.theorem3, VasersteinUncertainty.hausdorffMeasure_zeroSet_ge, VasersteinUncertainty.proposition1, VasersteinUncertainty.proposition5, VasersteinUncertainty.integral_exampleFun, VasersteinUncertainty.norm_exampleFun, VasersteinUncertainty.integral_abs_exampleFun, VasersteinUncertainty.zeroSet_exampleFun, VasersteinUncertainty.hausdorffMeasure_zeroSet_exampleFun, VasersteinUncertainty.vaserstein_exampleFun, VasersteinUncertainty.remark_best_constant, VasersteinUncertainty.vaserstein_eq_iSup, VasersteinUncertainty.vaserstein_eq_signedCost_one, VasersteinUncertainty.vaserstein_smul, VasersteinUncertainty.exists_isoperimetric_box, VasersteinUncertainty.BoxAtlas.exists_isoperimetric, VasersteinUncertainty.BoxAtlas.exists_selection, VasersteinUncertainty.BoxAtlas.lemma1, VasersteinUncertainty.BoxAtlas.proposition3, VasersteinUncertainty.BoxAtlas.proposition4, VasersteinUncertainty.nonempty_boxAtlas_unitCube, VasersteinUncertainty.exists_boxAtlas, VasersteinUncertainty.exists_isLaplaceEigenbasis, VasersteinUncertainty.IsLaplaceEigenbasis.finite_setOf_lt, VasersteinUncertainty.exists_abs_bernsteinKernel_le, VasersteinUncertainty.exists_lintegral_kernel_le, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from VasersteinUncertaintyChallenge
 Building VasersteinUncertaintySolution
-Build completed successfully (22388 jobs).
-Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, VasersteinUncertainty.theorem1, VasersteinUncertainty.theorem2, VasersteinUncertainty.theorem3, VasersteinUncertainty.hausdorffMeasure_zeroSet_ge, VasersteinUncertainty.proposition1, VasersteinUncertainty.proposition5, VasersteinUncertainty.integral_exampleFun, VasersteinUncertainty.norm_exampleFun, VasersteinUncertainty.integral_abs_exampleFun, VasersteinUncertainty.zeroSet_exampleFun, VasersteinUncertainty.hausdorffMeasure_zeroSet_exampleFun, VasersteinUncertainty.vaserstein_exampleFun, VasersteinUncertainty.remark_best_constant, VasersteinUncertainty.vaserstein_eq_iSup, VasersteinUncertainty.vaserstein_eq_signedCost_one, VasersteinUncertainty.vaserstein_smul, VasersteinUncertainty.exists_isoperimetric_box, VasersteinUncertainty.BoxAtlas.exists_isoperimetric, VasersteinUncertainty.BoxAtlas.exists_selection, VasersteinUncertainty.BoxAtlas.lemma1, VasersteinUncertainty.BoxAtlas.proposition3, VasersteinUncertainty.BoxAtlas.proposition4, VasersteinUncertainty.nonempty_boxAtlas_unitCube, VasersteinUncertainty.exists_boxAtlas, VasersteinUncertainty.exists_isLaplaceEigenbasis, VasersteinUncertainty.IsLaplaceEigenbasis.finite_setOf_lt, VasersteinUncertainty.exists_lintegral_kernel_le, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from VasersteinUncertaintySolution
+Build completed successfully (22461 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, VasersteinUncertainty.theorem1, VasersteinUncertainty.theorem2, VasersteinUncertainty.theorem3, VasersteinUncertainty.hausdorffMeasure_zeroSet_ge, VasersteinUncertainty.proposition1, VasersteinUncertainty.proposition5, VasersteinUncertainty.integral_exampleFun, VasersteinUncertainty.norm_exampleFun, VasersteinUncertainty.integral_abs_exampleFun, VasersteinUncertainty.zeroSet_exampleFun, VasersteinUncertainty.hausdorffMeasure_zeroSet_exampleFun, VasersteinUncertainty.vaserstein_exampleFun, VasersteinUncertainty.remark_best_constant, VasersteinUncertainty.vaserstein_eq_iSup, VasersteinUncertainty.vaserstein_eq_signedCost_one, VasersteinUncertainty.vaserstein_smul, VasersteinUncertainty.exists_isoperimetric_box, VasersteinUncertainty.BoxAtlas.exists_isoperimetric, VasersteinUncertainty.BoxAtlas.exists_selection, VasersteinUncertainty.BoxAtlas.lemma1, VasersteinUncertainty.BoxAtlas.proposition3, VasersteinUncertainty.BoxAtlas.proposition4, VasersteinUncertainty.nonempty_boxAtlas_unitCube, VasersteinUncertainty.exists_boxAtlas, VasersteinUncertainty.exists_isLaplaceEigenbasis, VasersteinUncertainty.IsLaplaceEigenbasis.finite_setOf_lt, VasersteinUncertainty.exists_abs_bernsteinKernel_le, VasersteinUncertainty.exists_lintegral_kernel_le, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from VasersteinUncertaintySolution
 Running Lean default kernel on solution
 Lean default kernel accepts the solution
 Your solution is okay!

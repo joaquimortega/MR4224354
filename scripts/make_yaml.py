@@ -15,14 +15,6 @@ def where(t):
     return r[0]
 
 
-def statement(t):
-    """The text of the statement of `t`, up to its proof."""
-    n = re.escape(t.removeprefix("VasersteinUncertainty.").removeprefix("BoxAtlas."))
-    s = src[where(t)]
-    m = re.search(rf"^theorem {n}(?![\w.'])", s, re.M)
-    return s[m.start():s.index(":= by", m.start())]
-
-
 HEAD = f'''# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 # formalization.yaml (v0.4): repo-root metadata for this formalization project. Written by scripts/make_yaml.py.
 

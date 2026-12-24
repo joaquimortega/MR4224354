@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
 module
+
 public import BeurlingLandau.Manifold.MeanValue
 public import BeurlingLandau.Manifold.Propagation
 public import VasersteinUncertainty.Eigenbasis
@@ -32,7 +33,7 @@ open scoped ENNReal Manifold ContDiff Topology
 
 namespace VasersteinUncertainty
 
-/-- The values of a cut-off function are in `[0, 1]`. -/
+/-- A cut-off function is at most `1` in absolute value. -/
 private lemma IsCutoff.abs_le_one {a : ℝ → ℝ} (ha : IsCutoff a) (t : ℝ) : |a t| ≤ 1 := by
   have h0 : 0 ≤ a t := (ha.eq_zero _ (le_max_right t (3 / 4))).symm.trans_le
     (ha.antitone (le_max_left _ _))
