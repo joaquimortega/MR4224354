@@ -28,7 +28,7 @@
     "VasersteinUncertainty.exists_boxAtlas",
     "VasersteinUncertainty.exists_isLaplaceEigenbasis",
     "VasersteinUncertainty.IsLaplaceEigenbasis.finite_setOf_lt",
-    "VasersteinUncertainty.exists_lintegral_le"
+    "VasersteinUncertainty.exists_lintegral_kernel_le"
   ],
   "permitted_axioms": [
     "propext",

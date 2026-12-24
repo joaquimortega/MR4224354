@@ -496,12 +496,13 @@ variable (d : ℕ) {M : Type*} [MetricSpace M] [ChartedSpace (EuclideanSpace ℝ
   [IsContMDiffRiemannianBundle (𝓡 d) ∞ (EuclideanSpace ℝ (Fin d))
     (fun x : M ↦ TangentSpace (𝓡 d) x)]
 
-/-- **The estimate (20), quoted from C. D. Sogge**, *On the convergence of Riesz means on compact
-manifolds*, Ann. of Math. 126 (1987), Lemma 2.1: for every `N` there is `C_N` such that
-`|B_L(x, y)| ≤ C_N L^{d/2} / (1 + √L d(x, y))^N` for all `x, y ∈ M`. The constant depends on `M`,
-on the cut-off and on `N`, not on the basis. The estimate cannot hold as `L → 0`, where `B_L` is a
-positive constant; it is stated for `L ≥ lam₁`, which is enough. This is a hypothesis of
-Theorem 3; it is the only result that is quoted and not proved. -/
+/-- **The estimate (20)**, as the paper quotes it from C. D. Sogge, *On the convergence of Riesz
+means on compact manifolds*, Ann. of Math. 126 (1987), Lemma 2.1: for every `N` there is `C_N`
+such that `|B_L(x, y)| ≤ C_N L^{d/2} / (1 + √L d(x, y))^N` for all `x, y ∈ M`. The constant depends
+on `M`, on the cut-off and on `N`, not on the basis. The estimate cannot hold as `L → 0`, where
+`B_L` is a positive constant; it is stated for `L ≥ lam₁`, which is enough. This is a hypothesis of
+Theorem 3; it is the only result that is quoted and not proved. It is used for one cut-off function
+and `N = d + 2`. -/
 def SoggeKernelEstimate [MeasurableSpace M] (V : Measure M) : Prop :=
   ∀ a : ℝ → ℝ, IsCutoff a → ∀ N : ℕ, ∃ C : ℝ, ∀ (φ : ℕ → M → ℝ) (lam : ℕ → ℝ),
     IsLaplaceEigenbasis d V φ lam → ∀ L : ℝ, lam 1 ≤ L → ∀ x y : M,
@@ -670,7 +671,7 @@ variable {X : Type*} [MeasurableSpace X]
 
 /-- The distance is homogeneous. With `c = 2/‖f‖₁` this is the remark on measures that are not
 probability measures at the beginning of the proof of Theorem 1. -/
-theorem vaserstein_smul [PseudoEMetricSpace X] {c : ℝ≥0∞} (hc : c ≠ 0) (hc' : c ≠ ∞)
+theorem vaserstein_smul [PseudoEMetricSpace X] {c : ℝ≥0∞} (hc : c ≠ ∞)
     (μ ν : Measure X) : vaserstein (c • μ) (c • ν) = c * vaserstein μ ν := by
   sorry
 
@@ -701,15 +702,14 @@ variable {X : Type*} [MetricSpace X] [CompactSpace X] [MeasurableSpace X] [Borel
 
 /-- **The Monge–Kantorovich duality, formula (3)**:
 `W₁(μ, ν) = sup |∫ h dμ - ∫ h dν|`, over all the `1`-Lipschitz functions `h`. -/
-theorem vaserstein_eq_iSup {μ ν : Measure X} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
-    (hμν : μ univ = ν univ) :
+theorem vaserstein_eq_iSup {μ ν : Measure X} [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
     vaserstein μ ν =
       ⨆ (h : X → ℝ) (_ : LipschitzWith 1 h), ENNReal.ofReal |∫ x, h x ∂μ - ∫ x, h x ∂ν| := by
   sorry
 
 /-- The Vaserstein distance does not change if signed transport plans are allowed. -/
-theorem vaserstein_eq_signedCost_one {μ ν : Measure X} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
-    (hμν : μ univ = ν univ) : vaserstein μ ν = signedCost 1 μ ν := by
+theorem vaserstein_eq_signedCost_one {μ ν : Measure X} [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
+    vaserstein μ ν = signedCost 1 μ ν := by
   sorry
 
 end VasersteinUncertainty
@@ -750,14 +750,15 @@ theorem exists_selection [CompactSpace M] [Finite κ] (A : BoxAtlas d M V κ) (f
       (∀ x ∈ s, IsFull d κ V f (A.cube k x (l x))) ∧
       (∀ x ∈ s, IsUnbalanced V (balanceConst d κ V f) f (A.cube k x (l x))) ∧
       (∀ x ∈ s, l x = 2 ∨ IsThreshold V (balanceConst d κ V f) f (A.cube k x (l x))) ∧
+      (Summable fun x : s ↦ ∫ y in A.cube k x (l x), |f y| ∂V) ∧
       9 / 10 * (∫ y, |f y| ∂V) / familyCount d κ ≤
         ∑' x : s, ∫ y in A.cube k x (l x), |f y| ∂V := by
   sorry
 
 /-- **Lemma 1.** In a full cube with `K V_f^-(S) ≤ V_f^+(S)`: `∫_S f⁻ ≤ (1/9) ∫_S f⁺` and
 `∫_S f⁺ ≥ (9/10) ∫_S |f|`. The other case is the same with `-f`. -/
-theorem lemma1 [CompactSpace M] [Finite κ] (A : BoxAtlas d M V κ) (f : C(M, ℝ))
-    (hf : 0 < ∫ y, |f y| ∂V) {S : Set M} (hS : MeasurableSet S) (hfull : IsFull d κ V f S)
+theorem lemma1 [CompactSpace M] [Finite κ] [Nonempty κ] [IsFiniteMeasure V] (f : C(M, ℝ))
+    (hf : 0 < ∫ y, |f y| ∂V) {S : Set M} (hfull : IsFull d κ V f S)
     (hunb : balanceConst d κ V f * negVol V f S ≤ posVol V f S) :
     ∫ y in S, max (-f y) 0 ∂V ≤ 1 / 9 * ∫ y in S, max (f y) 0 ∂V ∧
       9 / 10 * ∫ y in S, |f y| ∂V ≤ ∫ y in S, max (f y) 0 ∂V := by
@@ -890,6 +891,7 @@ variable {d : ℕ} {M : Type*} [MetricSpace M] [CompactSpace M] [MeasurableSpace
     (fun x : M ↦ TangentSpace (𝓡 d) x)]
   [IsRiemannianManifold (𝓡 d) M]
 
+omit [IsRiemannianManifold (𝓡 d) M] in
 /-- Only finitely many eigenvalues are below `L`, so the sum in the definition of `B_L` is
 finite. -/
 theorem IsLaplaceEigenbasis.finite_setOf_lt {V : Measure M}
@@ -905,19 +907,20 @@ theorem exists_isLaplaceEigenbasis (hd : 0 < d) [Nonempty M] {V : Measure M}
 
 /-- The estimate (21): `∫ L^{d/2} / (1 + √L d(x, y))^{N-1} dV(y) ≤ C` for `N = d + 2`, uniformly in
 `L > 0` and `x`. -/
-theorem exists_lintegral_le (hd : 0 < d) {V : Measure M} (hV : IsRiemannianVolume d V) :
+theorem exists_lintegral_kernel_le (hd : 0 < d) {V : Measure M} (hV : IsRiemannianVolume d V) :
     ∃ C : ℝ≥0, ∀ L : ℝ, 0 < L → ∀ x : M,
       ∫⁻ y, ENNReal.ofReal (L ^ ((d : ℝ) / 2) / (1 + √L * dist x y) ^ (d + 1)) ∂V ≤ C := by
   sorry
 
 /-- **Theorem 3.** Let `φ₀, φ₁, …` be an orthonormal basis of `L²(M)` of eigenfunctions,
 `-Δφ_i = lam_i φ_i`, `0 = lam₀ < lam₁ ≤ ⋯`, and let `f = ∑_{lam_k ≥ L} a_k φ_k ∈ L²(M)`, `L > 0`.
-Then `W₁(f⁺, f⁻) ≤ (C / √L) ‖f‖₁`, where `C` depends only on `M`. The hypothesis
+Then `W₁(f⁺, f⁻) ≤ (C / √L) ‖f‖₁`, where `C` depends only on `M`. The convergence of
+the series in `L²` includes that `f ∈ L²(M)`. The hypothesis
 `SoggeKernelEstimate` is the estimate (20), quoted from Sogge. -/
 theorem theorem3 (hd : 0 < d) {V : Measure M} (hV : IsRiemannianVolume d V)
     (hS : SoggeKernelEstimate d V) :
     ∃ C : ℝ, 0 < C ∧ ∀ (φ : ℕ → M → ℝ) (lam : ℕ → ℝ), IsLaplaceEigenbasis d V φ lam →
-      ∀ L : ℝ, 0 < L → ∀ (f : M → ℝ) (a : ℕ → ℝ), MemLp f 2 V → (∀ k, lam k < L → a k = 0) →
+      ∀ L : ℝ, 0 < L → ∀ (f : M → ℝ) (a : ℕ → ℝ), (∀ k, lam k < L → a k = 0) →
       Tendsto (fun n ↦ eLpNorm (fun x ↦ f x - ∑ k ∈ Finset.range n, a k * φ k x) 2 V) atTop
         (𝓝 0) →
       transportCost V f ≤
@@ -996,12 +999,12 @@ theorem integral_exampleFun (n : ℕ) (ε : ℝ) : ∫ x, exampleFun n ε x ∂c
   sorry
 
 /-- **Proposition 5 (i)**: `‖f_ε‖_∞ = 1/ε`. -/
-theorem norm_exampleFun (n : ℕ) {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1 / 4) :
+theorem norm_exampleFun (n : ℕ) {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1) :
     ‖exampleFun n ε‖ = 1 / ε := by
   sorry
 
 /-- **Proposition 5 (i)**: `1 ≤ ‖f_ε‖₁ ≤ 1 + ε²`. -/
-theorem integral_abs_exampleFun (n : ℕ) {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1 / 4) :
+theorem integral_abs_exampleFun (n : ℕ) {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1 / 2) :
     1 ≤ ∫ x, |exampleFun n ε x| ∂cubeVolume (n + 1) ∧
       ∫ x, |exampleFun n ε x| ∂cubeVolume (n + 1) ≤ 1 + ε ^ 2 := by
   sorry
@@ -1017,7 +1020,7 @@ theorem hausdorffMeasure_zeroSet_exampleFun (n : ℕ) {ε : ℝ} (hε : 0 < ε) 
   sorry
 
 /-- **Proposition 5 (iii)**: `ε/2 ≤ W₁(f_ε⁺, f_ε⁻) ≤ ε/2 + ε²/4`. -/
-theorem vaserstein_exampleFun (n : ℕ) {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1 / 4) :
+theorem vaserstein_exampleFun (n : ℕ) {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1 / 2) :
     ENNReal.ofReal (ε / 2) ≤
         transportCost (cubeVolume (n + 1)) (exampleFun n ε) ∧
       transportCost (cubeVolume (n + 1)) (exampleFun n ε) ≤
